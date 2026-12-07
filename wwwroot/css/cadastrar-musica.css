@@ -1,0 +1,254 @@
+/* As variáveis --topo-altura e --lateral-largura vêm do global.css */
+body.pagina-cadastro-musica {
+    min-height: 100vh;
+    margin: 0;
+    padding: var(--topo-altura) 0 0 var(--lateral-largura);
+    background: #1a0f34;
+    color: #fff;
+    font-family: "Zilla Slab", Georgia, serif;
+}
+
+.pagina-cadastro-musica *,
+.pagina-cadastro-musica *::before,
+.pagina-cadastro-musica *::after {
+    box-sizing: border-box;
+}
+
+.pagina-cadastro-musica .conteudo {
+    min-height: calc(100vh - var(--topo-altura));
+    display: flex;
+    flex-direction: column;
+    padding: 28px 44px 36px;
+    background: linear-gradient(180deg, #4a06c0 0%, #251f32 100%);
+}
+
+.conteudo__titulo {
+    margin: 0 0 28px;
+    text-align: center;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+/* ===== Formulário ===== */
+.cadastro {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) minmax(260px, 340px);
+    grid-template-rows: 1fr auto;
+    justify-content: center;
+    column-gap: 56px;
+}
+
+.cadastro__campos {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.campo--medio { width: 72%; }
+
+.linha {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 22px;
+}
+
+label,
+.arquivo__titulo {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cadastro input:not([type="file"]):not([type="hidden"]),
+.cadastro select,
+.cadastro textarea {
+    width: 100%;
+    border: 2px solid transparent;
+    border-radius: 3px;
+    padding: 0 8px;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+}
+
+.cadastro input:not([type="file"]):not([type="hidden"]),
+.cadastro select {
+    height: 34px;
+}
+
+.cadastro textarea {
+    padding: 8px;
+    resize: vertical;
+}
+
+.cadastro input[readonly] {
+    background: #ece8f5;
+    color: #444;
+}
+
+.cadastro input:focus,
+.cadastro select:focus,
+.cadastro textarea:focus {
+    border-color: #26a1d7;
+}
+
+/* ===== Capa e áudio ===== */
+.cadastro__arquivos {
+    display: flex;
+    flex-direction: column;
+    gap: 70px;
+    padding-top: 6px;
+}
+
+.arquivo {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+}
+
+.arquivo__previa {
+    width: 140px;
+    height: 140px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: #221f2e;
+}
+
+.arquivo__previa img {
+    max-width: 70%;
+    max-height: 70%;
+}
+
+.arquivo__previa img#capa-previa[src*="blob:"] {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.arquivo__acao {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 12px;
+    min-width: 0;
+}
+
+.botao-arquivo {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px dashed #777;
+    background: #d4d4d4;
+    color: #222;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+.botao-arquivo:hover { background: #e3e3e3; }
+
+.oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.oculto:focus-visible + .arquivo__nome,
+.arquivo__acao:focus-within .botao-arquivo {
+    outline: 2px solid #26a1d7;
+    outline-offset: 2px;
+}
+
+.arquivo__nome {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    color: #cfc3f5;
+}
+
+/* ===== Rodapé ===== */
+.cadastro__rodape {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 36px;
+}
+
+.botao-registrar {
+    min-width: 230px;
+    height: 40px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 4px;
+    background: #9333ea;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-registrar:hover { background: #a855f7; }
+
+.botao-registrar:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.botao-cancelar {
+    color: #ff3b3b;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ===== Mensagens ===== */
+.erro {
+    color: #ffd6d6;
+    font-size: 12px;
+}
+
+.aviso {
+    width: min(100%, 840px);
+    margin: 0 auto 18px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.aviso--sucesso { background: #1f7a4d; }
+.aviso--erro { background: #8c1d2f; }
+.aviso--erro:empty { display: none; }
+.aviso--erro ul { margin: 0; padding: 0; list-style: none; }
+
+/* ===== Telas menores ===== */
+@media (max-width: 900px) {
+    .cadastro {
+        grid-template-columns: 1fr;
+        row-gap: 40px;
+    }
+
+    .cadastro__arquivos { gap: 28px; }
+    .campo--medio { width: 100%; }
+    .pagina-cadastro-musica .conteudo { padding: 24px 20px 32px; }
+}
+
+@media (max-width: 520px) {
+    .linha { grid-template-columns: 1fr; }
+}

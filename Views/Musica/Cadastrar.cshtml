@@ -1,0 +1,141 @@
+@using ProjetoMVC.ViewModels
+@model CadastrarMusicaViewModel
+
+@{
+    ViewData["Title"] = "Cadastrar Música";
+    ViewData["BodyClass"] = "pagina-cadastro-musica";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cadastrar-musica.css" asp-append-version="true">
+}
+
+<partial name="_Global" />
+
+<main class="conteudo">
+
+    <h1 class="conteudo__titulo">Cadastrar Música</h1>
+
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="aviso aviso--sucesso" role="status">@sucesso</p>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="aviso aviso--erro"></div>
+
+    <form asp-action="Cadastrar" method="post" enctype="multipart/form-data" class="cadastro" novalidate>
+
+        <div class="cadastro__campos">
+
+            <div class="campo">
+                <label asp-for="Titulo">Nome da música</label>
+                <input asp-for="Titulo" maxlength="150" autocomplete="off">
+                <span asp-validation-for="Titulo" class="erro"></span>
+            </div>
+
+            <div class="linha">
+                <div class="campo">
+                    <label asp-for="ArtistaNome">Artista(s)</label>
+                    <input asp-for="ArtistaNome" readonly>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Genero">Gênero</label>
+                    <select asp-for="Genero">
+                        <option value=""></option>
+                        @foreach (var genero in CadastrarMusicaViewModel.Generos)
+                        {
+                            <option value="@genero" selected="@(Model.Genero == genero)">@genero</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Genero" class="erro"></span>
+                </div>
+
+                <div class="campo">
+                    <label asp-for="Bpm">Tempo (BPM)</label>
+                    <input asp-for="Bpm" type="number" min="30" max="300" inputmode="numeric">
+                    <span asp-validation-for="Bpm" class="erro"></span>
+                </div>
+            </div>
+
+            <div class="campo campo--medio">
+                <label asp-for="Descricao">Descrição da música</label>
+                <textarea asp-for="Descricao" rows="3" maxlength="500"></textarea>
+                <span asp-validation-for="Descricao" class="erro"></span>
+            </div>
+
+            <div class="campo campo--medio">
+                <label asp-for="Letra">Letra da música</label>
+                <textarea asp-for="Letra" rows="6"></textarea>
+            </div>
+
+        </div>
+
+        <div class="cadastro__arquivos">
+
+            <div class="arquivo">
+                <div class="arquivo__previa">
+                    <img id="capa-previa" src="~/imgs/Logo vertical.svg" alt="Prévia da capa">
+                </div>
+                <div class="arquivo__acao">
+                    <span class="arquivo__titulo">Capa da música</span>
+                    <label for="Capa" class="botao-arquivo">Escolher tipo de arquivo</label>
+                    <input asp-for="Capa" type="file" accept=".jpg,.jpeg,.png,.webp" class="oculto">
+                    <span id="capa-nome" class="arquivo__nome"></span>
+                    <span asp-validation-for="Capa" class="erro"></span>
+                </div>
+            </div>
+
+            <div class="arquivo">
+                <div class="arquivo__previa">
+                    <img src="~/imgs/Logo MusicHub reduzida.svg" alt="">
+                </div>
+                <div class="arquivo__acao">
+                    <span class="arquivo__titulo">Áudio</span>
+                    <label for="Audio" class="botao-arquivo">Escolher tipo de arquivo</label>
+                    <input asp-for="Audio" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" class="oculto">
+                    <span id="audio-nome" class="arquivo__nome"></span>
+                    <span asp-validation-for="Audio" class="erro"></span>
+                </div>
+            </div>
+
+            <input asp-for="DuracaoSegundos" type="hidden">
+        </div>
+
+        <div class="cadastro__rodape">
+            <button type="submit" class="botao-registrar" disabled="@(!Model.UsuarioEhArtista)">Registrar música</button>
+            <a asp-controller="Home" asp-action="Index" class="botao-cancelar">Cancelar</a>
+        </div>
+
+    </form>
+</main>
+
+@section Scripts {
+    <script>
+        const capa = document.getElementById('Capa');
+        const audio = document.getElementById('Audio');
+        const duracao = document.getElementById('DuracaoSegundos');
+
+        capa.addEventListener('change', () => {
+            const arquivo = capa.files[0];
+            document.getElementById('capa-nome').textContent = arquivo ? arquivo.name : '';
+            if (arquivo) document.getElementById('capa-previa').src = URL.createObjectURL(arquivo);
+        });
+
+        audio.addEventListener('change', () => {
+            const arquivo = audio.files[0];
+            duracao.value = 0;
+            document.getElementById('audio-nome').textContent = arquivo ? arquivo.name : '';
+            if (!arquivo) return;
+
+            // Lê a duração no próprio navegador (a coluna Duracao do banco é obrigatória).
+            const leitor = new Audio();
+            leitor.preload = 'metadata';
+            leitor.src = URL.createObjectURL(arquivo);
+            leitor.addEventListener('loadedmetadata', () => {
+                duracao.value = Math.round(leitor.duration) || 0;
+                URL.revokeObjectURL(leitor.src);
+            });
+        });
+    </script>
+}
