@@ -11,6 +11,8 @@ public partial class Artista
 
     public string? Descricao { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public virtual ICollection<Album> Album { get; set; } = new List<Album>();
 
     public virtual Ouvinte IdArtistaNavigation { get; set; } = null!;

@@ -30,6 +30,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Usuario> Usuario { get; set; }
 
+    public virtual DbSet<ArtistaSeguido> ArtistaSeguido { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Administrador>(entity =>
@@ -105,6 +107,9 @@ public partial class AppDbContext : DbContext
                     {
                         j.HasKey("IdArtista", "IdAlbum").HasName("PK__Artista___31D5DB8711209E4C");
                     });
+            entity.Property(e => e.CaminhoFoto)
+.HasMaxLength(255)
+.IsUnicode(false);
         });
 
         modelBuilder.Entity<Favorito>(entity =>
@@ -251,6 +256,21 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(255)
                 .IsUnicode(false);
         });
+
+        modelBuilder.Entity<ArtistaSeguido>(entity =>
+{
+    entity.HasKey(e => new { e.IdUsuario, e.IdArtista });
+
+    entity.HasOne(e => e.IdUsuarioNavigation)
+        .WithMany()
+        .HasForeignKey(e => e.IdUsuario)
+        .OnDelete(DeleteBehavior.ClientSetNull);
+
+    entity.HasOne(e => e.IdArtistaNavigation)
+        .WithMany()
+        .HasForeignKey(e => e.IdArtista)
+        .OnDelete(DeleteBehavior.ClientSetNull);
+});
 
         OnModelCreatingPartial(modelBuilder);
     }

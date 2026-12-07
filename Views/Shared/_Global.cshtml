@@ -1,0 +1,67 @@
+@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!-- BARRA LATERAL -->
+<aside class="barra-lateral">
+
+    <button class="barra-lateral__alternar" type="button" aria-label="Expandir menu">
+        <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+    <nav class="barra-lateral__navegacao">
+
+        @* TODO: link para a tela de Perfil (ainda não criada) *@
+        <a href="#" aria-label="Perfil">
+            <img src="~/imgs/Icone ouvindo.svg" alt="">
+        </a>
+
+        <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
+           class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
+            <img src="~/imgs/Icone biblioteca.svg" alt="">
+        </a>
+
+        @* TODO: link para a tela de Músicas Favoritas (ainda não criada) *@
+        <a href="#" aria-label="Músicas favoritas">
+            <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+        </a>
+
+    </nav>
+
+    @* TODO: link para a tela Inicial (ainda não criada) *@
+    <a href="#" class="barra-lateral__inicio" aria-label="Início">
+        <i class="fa-solid fa-house"></i>
+    </a>
+
+</aside>
+
+<!-- HEADER -->
+<header class="barra-superior">
+
+    @* TODO: link da logo para a tela Inicial (ainda não criada) *@
+    <a href="#" class="logotipo">
+        <img src="~/imgs/Logo horizontal.svg" alt="MusicHub">
+    </a>
+
+    <div class="barra-superior__direita">
+
+        @* TODO: link para a tela de Buscar (ainda não criada) *@
+        <a href="#" class="botao-busca">
+            <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
+        </a>
+
+        <span class="divisor"></span>
+
+        <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
+            <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
+        </a>
+
+        <span class="divisor"></span>
+
+        @* TODO: link para a tela de Perfil (ainda não criada) *@
+        <a href="#" class="avatar" aria-label="Perfil">
+            <img src="~/imgs/Icone perfil.svg" alt="Perfil">
+        </a>
+
+
+    </div>
+</header>
