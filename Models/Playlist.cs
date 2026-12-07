@@ -9,7 +9,11 @@ public partial class Playlist
 
     public int IdUsuario { get; set; }
 
+    public string? Nome { get; set; }
+
     public int? IdMusica { get; set; }
+
+    public string? CaminhoFoto { get; set; }
 
     public DateTime DataCriacao { get; set; }
 
