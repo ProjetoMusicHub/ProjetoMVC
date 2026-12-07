@@ -1,0 +1,69 @@
+@model IEnumerable<ProjetoMVC.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Listagem de Usuários";
+    var avatarPadrao = "data:image/svg+xml;utf8," + Uri.EscapeDataString(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+        "<circle cx='32' cy='32' r='32' fill='#000000'/>" +
+        "<circle cx='32' cy='24' r='11' fill='#ffffff'/>" +
+        "<path d='M13 55c0-10.5 8.5-17 19-17s19 6.5 19 17' fill='#ffffff'/>" +
+        "</svg>"
+    );
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/listar-usuarios.css" asp-append-version="true" />
+}
+
+<main class="musichub-listagem-wrapper">
+    <section class="musichub-card-usuarios">
+        <h1 class="musichub-titulo">LISTAGEM DE USUÁRIOS</h1>
+
+        <div class="musichub-tabela-responsiva">
+            <table class="musichub-tabela">
+                <thead>
+                    <tr>
+                        <th class="col-nome">Nome</th>
+                        <th class="col-email">E-mail</th>
+                        <th class="col-data">Data de Cadastro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="musichub-vazio">
+                                Nenhum usuário cadastrado no banco de dados.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var usuario in Model)
+                        {
+                            var fotoSrc = string.IsNullOrWhiteSpace(usuario.CaminhoFoto)
+                                ? avatarPadrao
+                                : Url.Content(usuario.CaminhoFoto.StartsWith("/") || usuario.CaminhoFoto.StartsWith("http")
+                                    ? usuario.CaminhoFoto
+                                    : "~/" + usuario.CaminhoFoto.TrimStart('~', '/'));
+
+                            <tr>
+                                <td class="col-nome">
+                                    <div class="usuario-info">
+                                        <img src="@fotoSrc"
+                                             alt="Foto de @usuario.Nome"
+                                             class="usuario-avatar"
+                                             onerror="this.onerror=null;this.src='@avatarPadrao';" />
+                                        <span class="usuario-nome">@usuario.Nome</span>
+                                    </div>
+                                </td>
+                                <td class="col-email">@usuario.Email</td>
+                                <td class="col-data">@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>

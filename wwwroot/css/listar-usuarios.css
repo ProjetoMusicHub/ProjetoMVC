@@ -1,0 +1,132 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #4b00b5 0%, #2a045c 55%, #16062c 100%);
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Espaço para não ficar sob a barra superior (ajuste se a altura da sua .barra-superior for diferente)
+   e sob a barra lateral (ajuste se a largura da sua .barra-lateral for diferente) */
+.musichub-listagem-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 88px 24px 36px 92px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.musichub-card-usuarios {
+    width: 100%;
+    max-width: 1020px;
+    min-height: 520px;
+    background: rgba(20, 4, 44, 0.58);
+    border-radius: 16px;
+    padding: 40px 56px 56px 56px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
+}
+
+.musichub-titulo {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 0 0 42px 0;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+.musichub-tabela-responsiva {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.musichub-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    color: #f3efff;
+}
+
+.musichub-tabela thead th {
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: #e5dcff;
+    padding-bottom: 24px;
+    border: none;
+}
+
+.musichub-tabela th.col-nome,
+.musichub-tabela td.col-nome {
+    text-align: left;
+    width: 34%;
+}
+
+.musichub-tabela th.col-email,
+.musichub-tabela td.col-email {
+    text-align: center;
+    width: 40%;
+}
+
+.musichub-tabela th.col-data,
+.musichub-tabela td.col-data {
+    text-align: center;
+    width: 26%;
+}
+
+.musichub-tabela tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.musichub-tabela tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.musichub-tabela tbody td {
+    padding: 14px 8px;
+    font-size: 1.05rem;
+    vertical-align: middle;
+    border: none;
+}
+
+.usuario-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.usuario-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #000000;
+    flex-shrink: 0;
+}
+
+.usuario-nome {
+    font-weight: 400;
+    color: #ffffff;
+}
+
+.musichub-vazio {
+    text-align: center;
+    padding: 40px 0 !important;
+    color: #cfc3f5;
+    font-style: italic;
+}
+
+@media (max-width: 768px) {
+    .musichub-listagem-wrapper {
+        padding: 80px 14px 28px 14px;
+    }
+
+    .musichub-card-usuarios {
+        padding: 28px 20px;
+    }
+
+    .musichub-titulo {
+        font-size: 1.5rem;
+    }
+}

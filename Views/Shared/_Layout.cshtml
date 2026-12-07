@@ -15,6 +15,9 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
+    
+    @await Html.PartialAsync("_Global")
+    
     @RenderBody()
 
     @await RenderSectionAsync("Scripts", required: false)
