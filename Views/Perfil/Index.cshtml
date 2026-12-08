@@ -1,0 +1,58 @@
+@model ProjetoMVC.Models.PerfilViewModel
+
+@{
+    ViewData["Title"] = "Perfil";
+}
+
+<link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+
+<main class="conteudo-principal">
+    <section class="perfil">
+        <div class="perfil__identidade">
+            <span class="avatar avatar--grande"
+                  style="@(!string.IsNullOrEmpty(Model.FotoUrl) ? $"background-image: url('{Model.FotoUrl}'); background-size: cover;" : "")">
+            </span>
+            <div class="perfil__nomes">
+                <h1 class="perfil__nome">@Model.Nome</h1>
+                <p class="perfil__usuario">@Model.Arroba.TrimStart('@')</p>
+            </div>
+        </div>
+
+        <ul class="perfil__estatisticas">
+            <li>Seguindo: @Model.QtdSeguindo</li>
+            <li>Curtidas: @Model.QtdCurtidas</li>
+            <li>Favoritas: @Model.QtdFavoritas</li>
+        </ul>
+
+        <div class="perfil__descricao">
+            <h2 class="perfil__descricao-titulo">
+                @(string.IsNullOrWhiteSpace(Model.Descricao) ? "Sua descrição" : Model.Descricao)
+            </h2>
+        </div>
+    </section>
+
+    <section class="playlists">
+        <h2 class="playlists__titulo">Playlists</h2>
+
+        @if (Model.Playlists.Any())
+        {
+            <ul class="playlists__lista">
+                @foreach (var playlist in Model.Playlists)
+                {
+                    <li class="playlist">
+                        <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@playlist.Id" class="playlist__link">
+                            <span class="playlist__capa"
+                                  style="@(!string.IsNullOrEmpty(playlist.CapaUrl) ? $"background-image: url('{playlist.CapaUrl}'); background-size: cover;" : "background: linear-gradient(160deg, #5200c8, #261f33);")">
+                            </span>
+                            <span class="playlist__nome">@playlist.Nome</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Você ainda não possui playlists criadas.</p>
+        }
+    </section>
+</main>
