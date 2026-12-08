@@ -3,24 +3,26 @@ body {
     min-height: 100vh;
     background: linear-gradient(160deg, #4b00b5 0%, #2a045c 55%, #16062c 100%);
     color: #ffffff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Zilla Slab", 'Segoe UI', Georgia, serif;
 }
 
-/* Espaço para não ficar sob a barra superior (ajuste se a altura da sua .barra-superior for diferente)
-   e sob a barra lateral (ajuste se a largura da sua .barra-lateral for diferente) */
 .musichub-listagem-wrapper {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 88px 24px 36px 92px;
+    padding-top: calc(var(--topo-altura, 100px) + 32px);
+    padding-left: calc(var(--lateral-largura, 80px) + 24px);
+    padding-right: 24px;
+    padding-bottom: 40px;
     width: 100%;
+    min-height: 100vh;
     box-sizing: border-box;
 }
 
 .musichub-card-usuarios {
     width: 100%;
-    max-width: 1020px;
-    min-height: 520px;
+    max-width: 1040px;
+    min-height: 540px;
     background: rgba(20, 4, 44, 0.58);
     border-radius: 16px;
     padding: 40px 56px 56px 56px;
@@ -31,7 +33,7 @@ body {
 .musichub-titulo {
     text-align: center;
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 1px;
     margin: 0 0 42px 0;
     color: #ffffff;
@@ -51,7 +53,7 @@ body {
 
 .musichub-tabela thead th {
     font-size: 1.15rem;
-    font-weight: 400;
+    font-weight: 500;
     color: #e5dcff;
     padding-bottom: 24px;
     border: none;
@@ -117,16 +119,31 @@ body {
     font-style: italic;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
     .musichub-listagem-wrapper {
-        padding: 80px 14px 28px 14px;
+        padding-top: calc(var(--topo-altura, 100px) + 20px);
+        padding-left: calc(var(--lateral-largura, 56px) + 12px);
+        padding-right: 12px;
+        padding-bottom: 28px;
     }
 
     .musichub-card-usuarios {
-        padding: 28px 20px;
+        padding: 28px 18px;
     }
 
     .musichub-titulo {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
     }
+}
+
+.usuario-inicial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6c1ce6 0%, #3b0b8a 100%);
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    user-select: none;
 }
