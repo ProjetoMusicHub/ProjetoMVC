@@ -1,35 +1,7 @@
-<<<<<<< HEAD
-﻿j<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ProjetoMVC</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ProjetoMVC.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ProjetoMVC</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-        
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-=======
-﻿<!DOCTYPE html>
+﻿@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
@@ -38,17 +10,76 @@
     <title>MusicHub - @ViewData["Title"]</title>
 
     <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true">
 
-    <link rel="stylesheet" href="~/css/global.css">
-
-  
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
 <body class="@ViewData["BodyClass"]">
-    @RenderBody()
->>>>>>> origin/main
 
+    <!-- BARRA LATERAL -->
+    <aside class="barra-lateral">
+
+        <button class="barra-lateral__alternar" type="button" aria-label="Expandir menu">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <nav class="barra-lateral__navegacao">
+
+            <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
+               class="@(controllerAtual == "Perfil" ? "ativo" : "")">
+                <img src="~/imgs/Icone ouvindo.svg" alt="">
+            </a>
+
+            <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
+               class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
+                <img src="~/imgs/Icone biblioteca.svg" alt="">
+            </a>
+
+            <a href="#" aria-label="Músicas favoritas">
+                <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+            </a>
+
+        </nav>
+
+        <a href="#" class="barra-lateral__inicio" aria-label="Início">
+            <i class="fa-solid fa-house"></i>
+        </a>
+
+    </aside>
+
+    <!-- HEADER -->
+    <header class="barra-superior">
+
+        <a href="#" class="logotipo">
+            <img src="~/imgs/Logo horizontal.svg" alt="MusicHub">
+        </a>
+
+        <div class="barra-superior__direita">
+
+            <a href="#" class="botao-busca">
+                <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
+            </a>
+
+            <span class="divisor"></span>
+
+            <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
+                <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
+            </a>
+
+            <span class="divisor"></span>
+
+            <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
+                <img src="~/imgs/Icone perfil.svg" alt="Perfil">
+            </a>
+
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <script src="~/js/global.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

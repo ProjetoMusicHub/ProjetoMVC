@@ -46,7 +46,7 @@ namespace ProjetoMVC.Controllers
             {
                 UsuarioId = usuario.IdUsuario,
                 Nome = usuario.Nome,
-                Arroba = arroba,
+                Email = usuario.Email,
                 FotoUrl = usuario.CaminhoFoto,
                 // Pega a descrição caso o usuário tenha perfil de Artista vinculado
                 Descricao = usuario.Ouvinte?.Artista?.Descricao,

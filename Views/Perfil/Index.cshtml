@@ -14,7 +14,7 @@
             </span>
             <div class="perfil__nomes">
                 <h1 class="perfil__nome">@Model.Nome</h1>
-                <p class="perfil__usuario">@Model.Arroba.TrimStart('@')</p>
+                <p class="perfil__usuario">@Model.Email.TrimStart('@')</p>
             </div>
         </div>
 
@@ -24,11 +24,22 @@
             <li>Favoritas: @Model.QtdFavoritas</li>
         </ul>
 
-        <div class="perfil__descricao">
-            <h2 class="perfil__descricao-titulo">
-                @(string.IsNullOrWhiteSpace(Model.Descricao) ? "Sua descrição" : Model.Descricao)
-            </h2>
-        </div>
+        <form asp-controller="Perfil" asp-action="Editar" method="post" class="perfil__descricao">
+    <input type="hidden" name="usuarioId" value="@Model.UsuarioId" />
+    <input type="hidden" name="nome" value="@Model.Nome" />
+
+    <label for="inputDescricao" class="perfil__descricao-titulo" style="display: block; margin-bottom: 6px;">
+        Sua descrição
+    </label>
+
+    <input type="text"
+           id="inputDescricao"
+           name="descricao"
+           value="@Model.Descricao"
+           placeholder="Clique aqui para escrever sua descrição..."
+           onchange="this.form.submit()"
+           style="width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 0.95rem;" />
+</form>
     </section>
 
     <section class="playlists">

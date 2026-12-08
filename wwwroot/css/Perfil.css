@@ -40,7 +40,11 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 /* ===== Perfil ===== */
-.perfil { width: min(520px, 100%); margin: 0 auto; }
+.perfil {
+     width: min(520px, 100%);
+     margin: 0 auto;
+     margin-top: 200px;
+     }
 
 .perfil__identidade { display: flex; align-items: center; gap: 20px; }
 .perfil__nome { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
