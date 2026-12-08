@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿j<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,15 +28,28 @@
             @RenderBody()
         </main>
     </div>
+=======
+﻿<!DOCTYPE html>
+<html lang="pt-br">
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - ProjetoMVC - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MusicHub - @ViewData["Title"]</title>
+
+    <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/x-icon">
+
+    <link rel="stylesheet" href="~/css/global.css">
+
+  
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="@ViewData["BodyClass"]">
+    @RenderBody()
+>>>>>>> origin/main
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>
