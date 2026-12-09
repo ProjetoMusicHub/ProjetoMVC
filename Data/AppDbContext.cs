@@ -30,7 +30,7 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Usuario> Usuario { get; set; }
 
-    public virtual DbSet<ArtistaSeguido> ArtistaSeguido { get; set; }
+    //public virtual DbSet<ArtistaSeguido> ArtistaSeguido { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
