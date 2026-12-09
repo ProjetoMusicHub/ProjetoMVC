@@ -1,15 +1,16 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
 using ProjetoMVC.Models;
 using ProjetoMVC.ViewModels;
 
 namespace ProjetoMVC.Controllers;
 
-[Authorize]
 public class MusicaController : Controller
 {
+    private const string ViewCadastrar = "~/Views/CadastrarMusica.cshtml";
+
     private const long LimiteCapa = 5 * 1024 * 1024;
     private const long LimiteAudio = 30 * 1024 * 1024;
 
@@ -25,85 +26,147 @@ public class MusicaController : Controller
         _environment = environment;
     }
 
-    [HttpGet]
+    [HttpGet("CadastrarMusica")]
     public async Task<IActionResult> Cadastrar()
     {
         var model = new CadastrarMusicaViewModel();
-        await PreencherArtista(model);
-        return View(model);
+
+        // Se quem acessa é um artista logado, já vem com o nome dele.
+        var logado = await ObterArtistaLogado();
+        if (logado is not null)
+            model.Artistas = logado.Nome;
+
+        return View(ViewCadastrar, model);
     }
 
-    [HttpPost]
+    [HttpPost("CadastrarMusica")]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(40 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 40 * 1024 * 1024)]
     public async Task<IActionResult> Cadastrar(CadastrarMusicaViewModel model)
     {
-        var artista = await PreencherArtista(model);
-
-        if (artista is null)
-        {
-            ModelState.AddModelError(string.Empty, "Apenas artistas podem cadastrar músicas.");
-            return View(model);
-        }
-
         ValidarArquivos(model);
 
-        if (!ModelState.IsValid)
-            return View(model);
+        var artistas = await BuscarArtistas(model);
 
-        string? caminhoAudio = null;
+        if (!ModelState.IsValid || artistas is null)
+            return View(ViewCadastrar, model);
+
         string? caminhoCapa = null;
+        string? caminhoAudio = null;
 
         try
         {
-            caminhoAudio = await SalvarArquivo(model.Audio!, "audios");
+            await using var transacao = await _context.Database.BeginTransactionAsync();
 
-            if (model.Capa is { Length: > 0 })
-                caminhoCapa = await SalvarArquivo(model.Capa, "capas");
+            var hoje = DateOnly.FromDateTime(DateTime.Today);
+
+            // A música é cadastrada como um álbum de faixa única: o álbum guarda o gênero
+            // e todos os artistas informados ficam ligados a ele (tabela Artista_Album).
+            var album = new Album
+            {
+                IdArtista = artistas[0].IdArtista,
+                Titulo = model.Titulo.Trim(),
+                DataLancamento = hoje,
+                Genero = model.Genero
+            };
+
+            foreach (var artista in artistas)
+                album.IdArtista1.Add(artista);
+
+            _context.Album.Add(album);
+            await _context.SaveChangesAsync();
 
             var musica = new Musica
             {
-                IdArtista = artista.IdArtista,
+                IdAlbum = album.IdAlbum,
+                IdArtista = artistas[0].IdArtista,
                 Titulo = model.Titulo.Trim(),
-                Genero = model.Genero,
-                Bpm = model.Bpm,
-                Descricao = string.IsNullOrWhiteSpace(model.Descricao) ? null : model.Descricao.Trim(),
-                Letra = string.IsNullOrWhiteSpace(model.Letra) ? null : model.Letra,
                 Duracao = TimeOnly.FromTimeSpan(TimeSpan.FromSeconds(model.DuracaoSegundos)),
-                DataLancamento = DateOnly.FromDateTime(DateTime.Today),
-                CaminhoAudio = caminhoAudio,
-                CaminhoCapa = caminhoCapa
+                DataLancamento = hoje,
+                Letra = string.IsNullOrWhiteSpace(model.Letra) ? null : model.Letra
             };
 
             _context.Musica.Add(musica);
             await _context.SaveChangesAsync();
+
+            // Faixa principal do álbum (referência circular Album <-> Musica).
+            album.IdMusica = musica.IdMusica;
+            await _context.SaveChangesAsync();
+
+            // Arquivos ficam em /uploads/audios/{IdMusica}.{extensão} e /uploads/capas/{IdMusica}.{extensão}
+            caminhoAudio = await SalvarArquivo(model.Audio!, "audios", musica.IdMusica.ToString());
+
+            if (model.Capa is { Length: > 0 })
+                caminhoCapa = await SalvarArquivo(model.Capa, "capas", musica.IdMusica.ToString());
+
+            await transacao.CommitAsync();
         }
         catch
         {
-            // Não deixa arquivo órfão se o banco falhar.
-            ApagarArquivo(caminhoAudio);
+            // Não deixa arquivo órfão se algo falhar (o banco desfaz sozinho).
             ApagarArquivo(caminhoCapa);
+            ApagarArquivo(caminhoAudio);
 
             ModelState.AddModelError(string.Empty, "Não foi possível registrar a música. Tente novamente.");
-            return View(model);
+            return View(ViewCadastrar, model);
         }
 
         TempData["Sucesso"] = $"Música \"{model.Titulo.Trim()}\" registrada com sucesso!";
         return RedirectToAction(nameof(Cadastrar));
     }
 
-    // Busca o artista do usuário logado e preenche o nome exibido na tela.
-    private async Task<Artista?> PreencherArtista(CadastrarMusicaViewModel model)
+    // Artista do usuário logado (null se não houver login ou se o usuário não for artista).
+    private async Task<Artista?> ObterArtistaLogado()
     {
-        Artista? artista = null;
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int idUsuario))
+            return null;
 
-        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int idUsuario))
-            artista = await _context.Artista.FindAsync(idUsuario);
+        return await _context.Artista.FindAsync(idUsuario);
+    }
 
-        model.ArtistaNome = artista?.Nome;
-        model.UsuarioEhArtista = artista is not null;
-        return artista;
+    // Converte o texto "Artista 1, Artista 2" nos artistas cadastrados no banco.
+    // Devolve null (e registra o erro na tela) se algum nome não existir.
+    private async Task<List<Artista>?> BuscarArtistas(CadastrarMusicaViewModel model)
+    {
+        var nomes = (model.Artistas ?? string.Empty)
+            .Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        if (nomes.Count == 0)
+            return null; // o [Required] já mostra a mensagem
+
+        var encontrados = await _context.Artista
+            .Where(a => nomes.Contains(a.Nome))
+            .ToListAsync();
+
+        var resultado = new List<Artista>();
+        var naoEncontrados = new List<string>();
+
+        foreach (var nome in nomes)
+        {
+            var artista = encontrados.FirstOrDefault(a => string.Equals(a.Nome, nome, StringComparison.OrdinalIgnoreCase));
+            if (artista is null) naoEncontrados.Add(nome);
+            else resultado.Add(artista);
+        }
+
+        if (naoEncontrados.Count > 0)
+        {
+            ModelState.AddModelError(nameof(model.Artistas),
+                "Artista não encontrado: " + string.Join(", ", naoEncontrados) + ".");
+            return null;
+        }
+
+        // Artista logado sempre é o principal da música.
+        var logado = await ObterArtistaLogado();
+        if (logado is not null)
+        {
+            resultado.RemoveAll(a => a.IdArtista == logado.IdArtista);
+            resultado.Insert(0, logado);
+        }
+
+        return resultado;
     }
 
     private void ValidarArquivos(CadastrarMusicaViewModel model)
@@ -131,13 +194,13 @@ public class MusicaController : Controller
         }
     }
 
-    // Salva em wwwroot/uploads/{pasta} com nome aleatório (nunca usa o nome enviado).
-    private async Task<string> SalvarArquivo(IFormFile arquivo, string pasta)
+    // Salva em wwwroot/uploads/{pasta}/{nomeBase}.{extensão} (nunca usa o nome enviado pelo usuário).
+    private async Task<string> SalvarArquivo(IFormFile arquivo, string pasta, string nomeBase)
     {
         var diretorio = Path.Combine(_environment.WebRootPath, "uploads", pasta);
         Directory.CreateDirectory(diretorio);
 
-        var nome = Guid.NewGuid().ToString("N") + Path.GetExtension(arquivo.FileName).ToLowerInvariant();
+        var nome = nomeBase + Path.GetExtension(arquivo.FileName).ToLowerInvariant();
 
         await using var stream = System.IO.File.Create(Path.Combine(diretorio, nome));
         await arquivo.CopyToAsync(stream);

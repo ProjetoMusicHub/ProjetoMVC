@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MusicHub - @ViewData["Title"]</title>
+
+    <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="~/css/cadastrar-musica.css" asp-append-version="true">
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="@ViewData["BodyClass"]">
+
+    <!-- CABEÇALHO -->
+    <header class="topo">
+
+        <a asp-controller="Home" asp-action="Index" aria-label="Início">
+            <img src="~/imgs/Logo horizontal.svg" class="logo" alt="MusicHub">
+        </a>
+
+        <div class="menu-topo">
+
+            <a href="#" class="buscar">
+                <img src="~/imgs/Busca.svg" alt="">BUSCAR
+            </a>
+
+            <div class="linha-topo"></div>
+
+            <a asp-controller="Biblioteca" asp-action="Index" class="biblioteca">
+                <img src="~/imgs/Icone biblioteca.svg" alt="">BIBLIOTECA
+            </a>
+
+            <div class="linha-topo"></div>
+
+            <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil">
+                <img src="~/imgs/Icone perfil.svg" class="perfil" alt="Perfil">
+            </a>
+
+            <a href="#" aria-label="Configurações">
+                <img src="~/imgs/Icone configuracoes.svg" class="config" alt="Configurações">
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- MENU LATERAL -->
+    <aside class="menu-lateral" id="menuLateral">
+
+        <button class="seta" id="alternarMenu" type="button" aria-label="Abrir menu lateral" aria-expanded="false">
+            <span aria-hidden="true">›</span>
+        </button>
+
+        <nav class="menu-lateral-navegacao" aria-label="Menu principal">
+            <a asp-controller="Home" asp-action="Index" title="MusicHub" class="menu-logo">
+                <img src="~/imgs/Logo MusicHub reduzida.svg" alt=""><span>MusicHub</span>
+            </a>
+            <a asp-controller="Perfil" asp-action="Index" title="Perfil">
+                <img src="~/imgs/ouvinte.svg" alt=""><span>Perfil</span>
+            </a>
+            <a href="#" title="Seguidores">
+                <img src="~/imgs/ouvinte plus.svg" alt=""><span>Seguidores</span>
+            </a>
+            <a href="#" title="Ouvintes">
+                <img src="~/imgs/ouvintes.svg" alt=""><span>Ouvintes</span>
+            </a>
+            <a href="/CadastrarMusica" title="Cadastrar música" class="ativo">
+                <img src="~/imgs/musica plus.svg" alt=""><span>Cadastrar música</span>
+            </a>
+        </nav>
+
+        <a asp-controller="Home" asp-action="Index" class="inicio-baixo" title="Início">
+            <img src="~/imgs/Início.svg" alt=""><span>Início</span>
+        </a>
+    </aside>
+
+    @RenderBody()
+
+    <script>
+        const menuLateral = document.getElementById('menuLateral');
+        const botaoMenu = document.getElementById('alternarMenu');
+        botaoMenu.addEventListener('click', () => {
+            const aberto = menuLateral.classList.toggle('aberto');
+            botaoMenu.setAttribute('aria-expanded', aberto);
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>
