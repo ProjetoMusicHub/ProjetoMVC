@@ -24,4 +24,6 @@ public partial class Ouvinte
     public virtual Usuario IdOuvinteNavigation { get; set; } = null!;
 
     public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
+
+    public virtual ICollection<Artista> IdArtista { get; set; } = new List<Artista>();
 }

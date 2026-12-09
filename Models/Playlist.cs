@@ -11,6 +11,10 @@ public partial class Playlist
 
     public int? IdMusica { get; set; }
 
+    public string Nome { get; set; } = null!;
+
+    public string? CaminhoFoto { get; set; }
+
     public DateTime DataCriacao { get; set; }
 
     public virtual Musica? IdMusicaNavigation { get; set; }
