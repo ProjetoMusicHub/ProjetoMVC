@@ -1,4 +1,3 @@
-
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
@@ -7,28 +6,18 @@ Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuração do banco de dados
-var connectionString = builder.Configuration
-    .GetConnectionString("ConexaoPadrao");
-
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException(
-        "A string de conexão 'ConexaoPadrao' não foi encontrada. " +
-        "Verifique seu arquivo .env."
-    );
-}
+var connectionString = Environment.GetEnvironmentVariable("ConexaoPadrao")
+                       ?? builder.Configuration.GetConnectionString("DefaultConnection")
+                       ?? "Server=(localdb)\\MSSQLLocalDB;Database=MusicHubTarde;Trusted_Connection=True;TrustServerCertificate=True;";
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString)
-);
+    options.UseSqlServer(connectionString));
 
-// Serviços MVC
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Pipeline HTTP
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

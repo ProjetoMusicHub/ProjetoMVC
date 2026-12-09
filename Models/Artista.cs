@@ -20,4 +20,6 @@ public partial class Artista
     public virtual ICollection<Musica> Musica { get; set; } = new List<Musica>();
 
     public virtual ICollection<Album> IdAlbum { get; set; } = new List<Album>();
+
+    public virtual ICollection<Ouvinte> IdUsuario { get; set; } = new List<Ouvinte>();
 }
