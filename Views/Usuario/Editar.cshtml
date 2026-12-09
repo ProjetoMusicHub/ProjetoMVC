@@ -4,13 +4,15 @@
     ViewData["Title"] = "Editar usuário";
 }
 
-<main class="conteudo-principal">
+@section Styles {
+    <link rel="stylesheet" href="~/css/listar-usuarios.css" asp-append-version="true" />
+}
+
+<main class="musichub-listagem-wrapper">
     <section class="editar-usuario">
         <h1 class="editar-usuario__titulo">EDITAR USUÁRIO</h1>
 
         <form asp-action="Editar" asp-route-id="@Model.IdUsuario" method="post" class="editar-usuario__form">
-            @Html.AntiForgeryToken()
-
             <div asp-validation-summary="ModelOnly" class="editar-usuario__erro"></div>
 
             <label for="nome">Nome</label>
