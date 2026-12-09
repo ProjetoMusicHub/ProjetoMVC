@@ -17,6 +17,8 @@ public partial class Album
 
     public string? Genero { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public virtual Artista IdArtistaNavigation { get; set; } = null!;
 
     public virtual Musica? IdMusicaNavigation { get; set; }

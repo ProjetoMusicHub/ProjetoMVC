@@ -10,8 +10,8 @@
 
     <nav class="barra-lateral__navegacao">
 
-        @* TODO: link para a tela de Perfil (ainda não criada) *@
-        <a href="#" aria-label="Perfil">
+        <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
+           class="@(controllerAtual == "Perfil" ? "ativo" : "")">
             <img src="~/imgs/Icone ouvindo.svg" alt="">
         </a>
 
@@ -57,11 +57,9 @@
 
         <span class="divisor"></span>
 
-        @* TODO: link para a tela de Perfil (ainda não criada) *@
-        <a href="#" class="avatar" aria-label="Perfil">
+        <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
             <img src="~/imgs/Icone perfil.svg" alt="Perfil">
         </a>
-
 
     </div>
 </header>
