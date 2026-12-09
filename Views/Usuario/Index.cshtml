@@ -27,6 +27,15 @@
     <section class="musichub-card-usuarios">
         <h1 class="musichub-titulo">LISTAGEM DE USUÁRIOS</h1>
 
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alerta alerta--sucesso">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alerta alerta--erro">@TempData["Erro"]</div>
+        }
+
         <div class="musichub-tabela-responsiva">
             <table class="musichub-tabela">
                 <thead>
@@ -34,13 +43,14 @@
                         <th class="col-nome">Nome</th>
                         <th class="col-email">E-mail</th>
                         <th class="col-data">Data de Cadastro</th>
+                        <th class="col-acoes">Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     @if (Model == null || !Model.Any())
                     {
                         <tr>
-                            <td colspan="3" class="musichub-vazio">
+                            <td colspan="4" class="musichub-vazio">
                                 Nenhum usuário cadastrado no banco de dados.
                             </td>
                         </tr>
@@ -65,6 +75,8 @@
                                 ? Url.Content($"~/imgs/{nomeArquivo}")
                                 : fallbackSvg;
 
+                            var ehAdminPrincipal = string.Equals(usuario.Email, "admin@musichub.com", StringComparison.OrdinalIgnoreCase);
+
                             <tr>
                                 <td class="col-nome">
                                     <div class="usuario-info">
@@ -86,6 +98,24 @@
                                 </td>
                                 <td class="col-email">@usuario.Email</td>
                                 <td class="col-data">@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
+                                <td class="col-acoes">
+                                    <div class="acoes-wrapper">
+                                        <a asp-action="Editar" asp-route-id="@usuario.IdUsuario"
+                                           class="btn-acao btn-editar" title="Editar">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+
+                                        @if (!ehAdminPrincipal)
+                                        {
+                                            <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post"
+                                                  onsubmit="return confirm('Deseja realmente excluir este usuário?');">
+                                                <button type="submit" class="btn-acao btn-excluir" title="Excluir">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
                             </tr>
                         }
                     }
