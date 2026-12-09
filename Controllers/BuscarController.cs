@@ -1,8 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
+using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
@@ -12,11 +16,15 @@ namespace ProjetoMVC.Controllers;
 
 public class BuscarController : Controller
 {
-    private readonly AppDbContext _context;
+    private const string ImagemPadrao = "~/imgs/Logo MusicHub reduzida.svg";
 
-    public BuscarController(AppDbContext context)
+    private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _env;
+
+    public BuscarController(AppDbContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     [HttpGet]
@@ -29,32 +37,34 @@ public class BuscarController : Controller
             TermoBusca = termo?.Trim()
         };
 
-        // 1. Buscas recentes (últimas músicas reproduzidas/buscadas pelo usuário)
+        // 1. Buscas recentes
         if (idUsuario.HasValue)
         {
-            var historicoRecente = await _context.Historico
+            var historico = await _context.Historico
                 .AsNoTracking()
-                .Include(h => h.IdMusicaNavigation)
-                    .ThenInclude(m => m.IdArtistaNavigation)
-                .Include(h => h.IdMusicaNavigation)
-                    .ThenInclude(m => m.IdAlbumNavigation)
                 .Where(h => h.IdUsuario == idUsuario.Value)
                 .OrderByDescending(h => h.DataReproducao)
+                .Select(h => new
+                {
+                    h.IdMusica,
+                    Titulo = h.IdMusicaNavigation.Titulo,
+                    Artista = h.IdMusicaNavigation.IdArtistaNavigation.Nome,
+                    FotoArtista = h.IdMusicaNavigation.IdArtistaNavigation.CaminhoFoto,
+                    FotoAlbum = h.IdMusicaNavigation.IdAlbumNavigation!.CaminhoFoto
+                })
                 .ToListAsync();
 
-            viewModel.BuscasRecentes = historicoRecente
+            viewModel.BuscasRecentes = historico
                 .GroupBy(h => h.IdMusica)
-                .Select(g => g.First().IdMusicaNavigation)
+                .Select(g => g.First())
                 .Take(5)
                 .Select(m => new ItemBuscaViewModel
                 {
                     Id = m.IdMusica,
                     Titulo = m.Titulo,
                     Tipo = TipoItemBusca.Musica,
-                    Subtitulo = $"Música • {m.IdArtistaNavigation?.Nome ?? "Artista"}",
-                    CaminhoCapa = !string.IsNullOrWhiteSpace(m.IdArtistaNavigation?.CaminhoFoto)
-                        ? m.IdArtistaNavigation!.CaminhoFoto!
-                        : "~/imgs/Musica Carnivoro.svg"
+                    Subtitulo = $"Música • {m.Artista}",
+                    CaminhoCapa = ResolverImagem(CapaPorTitulo(m.Titulo), m.FotoAlbum, m.FotoArtista)
                 })
                 .ToList();
         }
@@ -62,27 +72,28 @@ public class BuscarController : Controller
         // 2. Músicas mais pesquisadas no Brasil (Top 5)
         var topMusicas = await _context.Musica
             .AsNoTracking()
-            .Include(m => m.IdArtistaNavigation)
             .Select(m => new
             {
-                Musica = m,
+                m.IdMusica,
+                m.Titulo,
+                Artista = m.IdArtistaNavigation.Nome,
+                FotoArtista = m.IdArtistaNavigation.CaminhoFoto,
+                FotoAlbum = m.IdAlbumNavigation!.CaminhoFoto,
                 TotalReproducoes = _context.Historico.Count(h => h.IdMusica == m.IdMusica)
             })
             .OrderByDescending(x => x.TotalReproducoes)
-            .ThenBy(x => x.Musica.Titulo)
+            .ThenBy(x => x.Titulo)
             .Take(5)
             .ToListAsync();
 
         viewModel.MaisPesquisadasBrasil = topMusicas
             .Select((x, index) => new ItemBuscaViewModel
             {
-                Id = x.Musica.IdMusica,
-                Titulo = x.Musica.Titulo,
+                Id = x.IdMusica,
+                Titulo = x.Titulo,
                 Tipo = TipoItemBusca.Musica,
-                Subtitulo = x.Musica.IdArtistaNavigation?.Nome ?? "Artista",
-                CaminhoCapa = !string.IsNullOrWhiteSpace(x.Musica.IdArtistaNavigation?.CaminhoFoto)
-                    ? x.Musica.IdArtistaNavigation!.CaminhoFoto!
-                    : $"~/imgs/Musica {x.Musica.Titulo}.svg",
+                Subtitulo = x.Artista,
+                CaminhoCapa = ResolverImagem(CapaPorTitulo(x.Titulo), x.FotoAlbum, x.FotoArtista),
                 PosicaoRanking = index + 1
             })
             .ToList();
@@ -92,35 +103,51 @@ public class BuscarController : Controller
         {
             var termoLower = viewModel.TermoBusca!.ToLower();
 
-            var musicas = await _context.Musica
+            var musicasDb = await _context.Musica
                 .AsNoTracking()
-                .Include(m => m.IdArtistaNavigation)
                 .Where(m => m.Titulo.ToLower().Contains(termoLower) ||
                             m.IdArtistaNavigation.Nome.ToLower().Contains(termoLower))
-                .Select(m => new ItemBuscaViewModel
+                .Select(m => new
                 {
-                    Id = m.IdMusica,
-                    Titulo = m.Titulo,
-                    Tipo = TipoItemBusca.Musica,
-                    Subtitulo = $"Música • {m.IdArtistaNavigation.Nome}",
-                    CaminhoCapa = m.IdArtistaNavigation.CaminhoFoto ?? "~/imgs/Musica Carnivoro.svg"
+                    m.IdMusica,
+                    m.Titulo,
+                    Artista = m.IdArtistaNavigation.Nome,
+                    FotoArtista = m.IdArtistaNavigation.CaminhoFoto,
+                    FotoAlbum = m.IdAlbumNavigation!.CaminhoFoto
                 })
                 .ToListAsync();
 
-            var albuns = await _context.Album
+            var albunsDb = await _context.Album
                 .AsNoTracking()
-                .Include(a => a.IdArtistaNavigation)
                 .Where(a => a.Titulo.ToLower().Contains(termoLower) ||
                             a.IdArtistaNavigation.Nome.ToLower().Contains(termoLower))
-                .Select(a => new ItemBuscaViewModel
+                .Select(a => new
                 {
-                    Id = a.IdAlbum,
-                    Titulo = a.Titulo,
-                    Tipo = TipoItemBusca.Album,
-                    Subtitulo = $"Álbum • {a.IdArtistaNavigation.Nome}",
-                    CaminhoCapa = a.IdArtistaNavigation.CaminhoFoto ?? "~/imgs/Musica Vida Cara.svg"
+                    a.IdAlbum,
+                    a.Titulo,
+                    Artista = a.IdArtistaNavigation.Nome,
+                    FotoArtista = a.IdArtistaNavigation.CaminhoFoto,
+                    FotoAlbum = a.CaminhoFoto
                 })
                 .ToListAsync();
+
+            var musicas = musicasDb.Select(m => new ItemBuscaViewModel
+            {
+                Id = m.IdMusica,
+                Titulo = m.Titulo,
+                Tipo = TipoItemBusca.Musica,
+                Subtitulo = $"Música • {m.Artista}",
+                CaminhoCapa = ResolverImagem(CapaPorTitulo(m.Titulo), m.FotoAlbum, m.FotoArtista)
+            });
+
+            var albuns = albunsDb.Select(a => new ItemBuscaViewModel
+            {
+                Id = a.IdAlbum,
+                Titulo = a.Titulo,
+                Tipo = TipoItemBusca.Album,
+                Subtitulo = $"Álbum • {a.Artista}",
+                CaminhoCapa = ResolverImagem(a.FotoAlbum, CapaPorTitulo(a.Titulo), a.FotoArtista)
+            });
 
             viewModel.ResultadosBusca = musicas.Concat(albuns).ToList();
         }
@@ -159,5 +186,34 @@ public class BuscarController : Controller
 
         // Fallback para testes locais se ainda não houver autenticação configurada
         return _context.Ouvinte.AsNoTracking().Select(o => (int?)o.IdOuvinte).FirstOrDefault();
+    }
+
+    // Devolve o primeiro candidato cujo arquivo existe em wwwroot; senão, a imagem padrão.
+    private string ResolverImagem(params string?[] candidatos)
+    {
+        foreach (var candidato in candidatos)
+        {
+            if (string.IsNullOrWhiteSpace(candidato)) continue;
+
+            var relativo = candidato.Trim().Replace('\\', '/').TrimStart('~').TrimStart('/');
+            if (relativo.Contains("..")) continue;
+
+            var fisico = Path.Combine(_env.WebRootPath, relativo.Replace('/', Path.DirectorySeparatorChar));
+            if (System.IO.File.Exists(fisico))
+                return Url.Content("~/" + relativo);
+        }
+
+        return Url.Content(ImagemPadrao);
+    }
+
+    // "Carnívoro" -> "imgs/Musica Carnivoro.svg"
+    private static string CapaPorTitulo(string titulo)
+    {
+        var semAcento = new string(titulo
+            .Normalize(NormalizationForm.FormD)
+            .Where(ch => CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+            .ToArray());
+
+        return $"imgs/Musica {semAcento}.svg";
     }
 }

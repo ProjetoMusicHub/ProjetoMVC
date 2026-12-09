@@ -10,9 +10,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MusicHub - Buscar</title>
   <link rel="stylesheet" href="~/css/buscar.css">
-  <link rel="stylesheet" href="~/Styles/global.css">
+  <link rel="stylesheet" href="~/css/global.css">
 
-  <link rel="shortcut icon" href="../Assets/Logo MusicHub reduzida.svg" type="image/x-icon">
+  <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/x-icon">
 </head>
 
 <body>
@@ -21,7 +21,7 @@
     <main class="conteudo">
       <form asp-controller="Buscar" asp-action="Index" method="get" class="barra-pesquisa" id="formBusca">
         <label class="campo-busca">
-          <button type="submit" class="botao-busca2"><img src="../Assets/Busca.svg" alt="Buscar"></button>
+          <button type="submit" class="botao-busca2"><img src="~/imgs/Busca.svg" alt="Buscar"></button>
           <input type="search"
                  name="termo"
                  value="@Model.TermoBusca"
