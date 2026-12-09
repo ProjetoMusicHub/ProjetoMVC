@@ -1,24 +1,13 @@
 @model ProjetoMVC.Models.ViewModels.CadastrarUsuarioViewModel
 @{
     ViewData["Title"] = "Cadastrar Usuário";
-    Layout = null; // Remova esta linha se quiser usar o Views/Shared/_Layout.cshtml
 }
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MusicHub - @ViewData["Title"]</title>
+@section Styles {
+    <link rel="stylesheet" href="~/css/cadastrar-usuario.css" asp-append-version="true" />
+}
 
-    <link rel="stylesheet" href="~/Styles/global.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Styles/cadastrar-usuario.css" asp-append-version="true" />
-</head>
-<body>
-
-    <!-- O Styles/global.js injeta a .barra-lateral e a .barra-superior aqui -->
-
-    <main class="conteudo-principal">
+<main class="conteudo-principal">
         <div class="container-cadastro">
             <header class="cabecalho-pagina">
                 <h1>Cadastrar usuário</h1>
@@ -126,7 +115,7 @@
         </div>
     </main>
 
-    <script src="~/Styles/global.js" asp-append-version="true"></script>
+@section Scripts {
     <script>
         const selectTipo = document.getElementById('tipo-usuario');
         const camposDinamicos = document.querySelectorAll('.campo-dinamico');
@@ -148,5 +137,4 @@
         // Mantém os campos abertos caso o formulário retorne com erro de validação do servidor
         document.addEventListener('DOMContentLoaded', atualizarCampos);
     </script>
-</body>
-</html>
+}

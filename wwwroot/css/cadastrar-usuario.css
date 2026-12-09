@@ -1,4 +1,231 @@
-/* ===== Mensagens de Validação e Feedback do ASP.NET ===== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 15%, #5109c7 0%, #37068c 45%, #1d1536 100%);
+  color: #ffffff;
+  font-family: "Zilla Slab", Georgia, serif;
+}
+
+/* Espaçamento para não ficar por baixo do header e sidebar do global.css */
+.conteudo-principal {
+  padding-top: calc(var(--topo-altura, 100px) + 36px);
+  padding-left: calc(var(--lateral-largura, 80px) + 32px);
+  padding-right: 32px;
+  padding-bottom: 48px;
+  display: flex;
+  justify-content: center;
+}
+
+.container-cadastro {
+  width: 100%;
+  max-width: 920px;
+}
+
+/* ===== Cabeçalho da Página ===== */
+.cabecalho-pagina {
+  margin-bottom: 24px;
+}
+
+.cabecalho-pagina h1 {
+  font-size: 2.3rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+
+.cabecalho-pagina p {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 400;
+}
+
+/* ===== Cartão Principal do Formulário ===== */
+.cartao-formulario {
+  background: rgba(39, 4, 102, 0.78);
+  border-radius: 14px;
+  padding: 40px 56px 44px;
+  box-shadow: 0 12px 32px rgba(10, 2, 32, 0.45);
+}
+
+/* ===== Área Circular de Upload de Foto ===== */
+.area-foto {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 34px;
+}
+
+.circulo-upload {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 1.5px solid #26A1D7;
+  background: radial-gradient(circle at center, rgba(100, 16, 224, 0.65) 0%, rgba(36, 4, 94, 0.9) 75%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.circulo-upload:hover {
+  transform: scale(1.03);
+  border-color: #5bc7f7;
+  box-shadow: 0 0 22px rgba(38, 161, 215, 0.4);
+}
+
+.icone-lapis {
+  font-size: 2rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 10px;
+}
+
+.titulo-upload {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.subtitulo-upload {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.7rem;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+#preview-imagem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+/* ===== Grid de Campos ===== */
+.grade-campos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 90px;
+  row-gap: 20px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-grupo[hidden] {
+  display: none;
+}
+
+.campo-grupo.linha-inteira {
+  grid-column: 1 / -1;
+}
+
+.campo-grupo label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.campo-grupo input,
+.campo-grupo select {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #2b2b2b;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  outline: none;
+  transition: box-shadow 0.2s ease;
+}
+
+.campo-grupo input::placeholder {
+  color: #8c8c8c;
+}
+
+.campo-grupo input:focus,
+.campo-grupo select:focus {
+  box-shadow: 0 0 0 2.5px #26A1D7;
+}
+
+/* ===== Select Customizado com Ícone Circular Azul ===== */
+.select-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select-wrapper select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.icone-select {
+  position: absolute;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #26A1D7;
+  color: #26A1D7;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  pointer-events: none;
+}
+
+/* ===== Botão Cadastrar ===== */
+.area-botao {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+.btn-cadastrar {
+  min-width: 190px;
+  height: 38px;
+  padding: 0 32px;
+  background-color: #ffffff;
+  color: #26A1D7;
+  border: 1.5px solid #26A1D7;
+  border-radius: 6px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-cadastrar:hover {
+  background-color: #26A1D7;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* ===== Validações e Alertas (originais) ===== */
 .erro-campo {
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 0.75rem;
@@ -27,4 +254,23 @@
   margin: 0 0 18px;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 0.9rem;
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 820px) {
+  .cartao-formulario {
+    padding: 32px 24px;
+  }
+
+  .grade-campos {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .conteudo-principal {
+    padding-left: calc(var(--lateral-largura, 56px) + 16px);
+    padding-right: 16px;
+  }
 }
