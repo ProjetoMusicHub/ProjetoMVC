@@ -1,7 +1,4 @@
-﻿@{
-    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
-}
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
@@ -17,9 +14,8 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
-    
     @await Html.PartialAsync("_Global")
-    
+
     @RenderBody()
 
     <script src="~/js/global.js" asp-append-version="true"></script>
