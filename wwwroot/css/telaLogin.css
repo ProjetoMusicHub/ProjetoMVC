@@ -182,16 +182,14 @@ input {
         margin-bottom: 30px;
     }
 
-    .esqueceuSenha {
+.esqueceuSenha {
         margin-top: 48px;
     }
 
     .esqueceuSenha .voltar {
-        margin-top: 42px;
+        margin-top: 0;
         margin-bottom: 24px;
     }
-<<<<<<< HEAD
-=======
 }
 
 .erro-login {
@@ -208,6 +206,7 @@ input {
     padding: 0;
     list-style: none;
 }
+
 .esqueceuSenha {
     display: flex;
     flex-direction: row;
@@ -224,6 +223,7 @@ input {
     color: #ffffff;
     margin-top: 0; /* Remove o espaçamento que estava empurrando o botão para baixo */
 }
+
 .campo-senha-wrapper {
     position: relative;
     width: 100%;
@@ -245,5 +245,4 @@ input {
     align-items: center;
     justify-content: center;
     padding: 0;
->>>>>>> 2266065d09ebae0404b4f704e93055b5c2e78f0d
 }
