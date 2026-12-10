@@ -1,0 +1,78 @@
+@model ProjetoMVC.ViewModels.FavoritasViewModel
+@{
+    ViewData["Title"] = "MusicHub - Músicas Favoritas";
+    Layout = "_Layout";
+}
+
+<link rel="stylesheet" href="~/css/favoritas.css" asp-append-version="true" />
+
+<main class="pagina-favoritas">
+    <section class="cabecalho-favoritas">
+        <div class="capa-coracao" aria-hidden="true">
+            <i class="fa-solid fa-heart"></i>
+        </div>
+
+        <div class="info-favoritas">
+            <h1>Músicas favoritas</h1>
+            <p class="subtitulo-favoritas">
+                @Model.Username - @Model.TotalMusicas músicas, @Model.DuracaoTotalFormatada
+            </p>
+        </div>
+    </section>
+
+    <section class="barra-acoes">
+        <button type="button" class="btn-play" aria-label="Reproduzir músicas favoritas">
+            <i class="fa-solid fa-play"></i>
+        </button>
+
+        <a asp-controller="Favoritas" asp-action="Index" asp-route-ordem="titulo"
+           class="btn-acao-icone" title="Ordenar por título" aria-label="Ordenar por título">
+            <i class="fa-solid fa-arrow-down-short-wide"></i>
+            <i class="fa-solid fa-up-down"></i>
+        </a>
+
+        <button type="button" class="btn-acao-icone btn-circulo" title="Baixar" aria-label="Baixar músicas favoritas">
+            <i class="fa-solid fa-arrow-down"></i>
+        </button>
+    </section>
+
+    <section class="tabela-container">
+        <table class="tabela-favoritas">
+            <thead>
+                <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-titulo">Título</th>
+                    <th class="col-album">Álbum</th>
+                    <th class="col-data">Favoritada em</th>
+                    <th class="col-tempo">Minutagem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Musicas.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="linha-vazia">Nenhuma música favoritada encontrada.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Musicas)
+                    {
+                        <tr>
+                            <td class="col-num">@item.Numero</td>
+                            <td class="col-titulo">
+                                <div class="celula-musica">
+                                    <img src="@item.CapaUrl" alt="@item.Titulo" class="miniatura-capa" />
+                                    <span>@item.Titulo</span>
+                                </div>
+                            </td>
+                            <td class="col-album">@item.Album</td>
+                            <td class="col-data">@item.FavoritadaEm</td>
+                            <td class="col-tempo">@item.Minutagem</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </section>
+</main>
