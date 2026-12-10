@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using ProjetoMVC.Data;
-using ProjetoMVC.Models; // Onde está o AppDbContext e as Models
+using ProjetoMVC.Models;
 using ProjetoMVC.Models.ViewModels;
 
 
