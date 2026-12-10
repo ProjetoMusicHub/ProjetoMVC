@@ -1,0 +1,157 @@
+@using ProjetoMVC.ViewModels
+@model CadastrarMusicaViewModel
+
+@{
+    Layout = "_LayoutCantor";
+    ViewData["Title"] = "Cadastrar Música";
+    ViewData["BodyClass"] = "pagina-cadastro-musica";
+}
+
+<main class="conteudo">
+
+    <h1>Cadastrar Música</h1>
+
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="aviso aviso--sucesso" role="status">@sucesso</p>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="aviso aviso--erro"></div>
+
+    <form asp-controller="Musica" asp-action="Cadastrar" method="post" enctype="multipart/form-data" novalidate>
+
+        <div class="formulario">
+
+            <!-- PARTE ESQUERDA -->
+            <div class="esquerda">
+
+                <div class="grupo-campo">
+                    <label asp-for="Titulo">Nome da música</label>
+                    <input asp-for="Titulo" type="text" maxlength="120" autocomplete="off">
+                    <span asp-validation-for="Titulo" class="erro"></span>
+                </div>
+
+                <div class="campos">
+
+                    <div>
+                        <label asp-for="Artistas">Artista(s)</label>
+                        <input asp-for="Artistas" type="text" maxlength="250" autocomplete="off"
+                               title="Separe vários artistas por vírgula. O primeiro é o principal.">
+                        <span asp-validation-for="Artistas" class="erro"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Genero">Gênero</label>
+                        <select asp-for="Genero">
+                            <option value=""></option>
+                            @foreach (var genero in CadastrarMusicaViewModel.Generos)
+                            {
+                                <option value="@genero" selected="@(Model.Genero == genero)">@genero</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Genero" class="erro"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Bpm">Tempo (BPM)</label>
+                        <input asp-for="Bpm" type="number" min="30" max="300" inputmode="numeric">
+                        <span asp-validation-for="Bpm" class="erro"></span>
+                    </div>
+
+                </div>
+
+                <div class="grupo-campo grupo-campo--medio">
+                    <label asp-for="Descricao">Descrição da música</label>
+                    <textarea asp-for="Descricao" maxlength="500"></textarea>
+                    <span asp-validation-for="Descricao" class="erro"></span>
+                </div>
+
+                <div class="grupo-campo grupo-campo--medio">
+                    <label asp-for="Letra">Letra da música</label>
+                    <textarea asp-for="Letra" class="letra"></textarea>
+                </div>
+
+            </div>
+
+            <!-- PARTE DIREITA -->
+            <div class="direita">
+
+                <!-- CAPA -->
+                <div class="upload">
+                    <div class="preview">
+                        <img id="capa-previa" src="~/imgs/Logo vertical.svg" alt="Prévia da capa">
+                    </div>
+
+                    <div class="upload-info">
+                        <span class="titulo-upload">Capa da música</span>
+                        <label for="Capa" class="arquivo">Escolher tipo de arquivo</label>
+                        <input asp-for="Capa" type="file" accept=".jpg,.jpeg,.png,.webp">
+                        <span id="capa-nome" class="arquivo-nome"></span>
+                        <span asp-validation-for="Capa" class="erro"></span>
+                    </div>
+                </div>
+
+                <!-- ÁUDIO -->
+                <div class="upload">
+                    <div class="preview">
+                        <img src="~/imgs/Logo MusicHub reduzida.svg" alt="Áudio">
+                    </div>
+
+                    <div class="upload-info">
+                        <span class="titulo-upload">Áudio</span>
+                        <label for="Audio" class="arquivo">Escolher tipo de arquivo</label>
+                        <input asp-for="Audio" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*">
+                        <span id="audio-nome" class="arquivo-nome"></span>
+                        <span asp-validation-for="Audio" class="erro"></span>
+                    </div>
+                </div>
+
+                <input asp-for="DuracaoSegundos" type="hidden">
+
+            </div>
+
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="botoes">
+            <button type="submit" class="registrar">Registrar música</button>
+            <a asp-controller="Home" asp-action="Index">Cancelar</a>
+        </div>
+
+    </form>
+
+</main>
+
+@section Scripts {
+    <script>
+        const capa = document.getElementById('Capa');
+        const audio = document.getElementById('Audio');
+        const duracao = document.getElementById('DuracaoSegundos');
+
+        capa.addEventListener('change', () => {
+            const arquivo = capa.files[0];
+            document.getElementById('capa-nome').textContent = arquivo ? arquivo.name : '';
+            if (arquivo) {
+                const previa = document.getElementById('capa-previa');
+                previa.src = URL.createObjectURL(arquivo);
+                previa.classList.add('com-imagem');
+            }
+        });
+
+        audio.addEventListener('change', () => {
+            const arquivo = audio.files[0];
+            duracao.value = 0;
+            document.getElementById('audio-nome').textContent = arquivo ? arquivo.name : '';
+            if (!arquivo) return;
+
+            // Lê a duração no próprio navegador (a coluna Duracao do banco é obrigatória).
+            const leitor = new Audio();
+            leitor.preload = 'metadata';
+            leitor.src = URL.createObjectURL(arquivo);
+            leitor.addEventListener('loadedmetadata', () => {
+                duracao.value = Math.round(leitor.duration) || 0;
+                URL.revokeObjectURL(leitor.src);
+            });
+        });
+    </script>
+}

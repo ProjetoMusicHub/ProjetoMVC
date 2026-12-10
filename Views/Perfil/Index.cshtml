@@ -1,0 +1,71 @@
+@model ProjetoMVC.Models.PerfilViewModel
+
+@{
+    ViewData["Title"] = "Perfil";
+}
+
+<link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+
+<main class="conteudo-principal">
+    <section class="perfil">
+        <div class="perfil__identidade">
+          <span class="avatar avatar--grande @(string.IsNullOrEmpty(Model.FotoUrl) ? "avatar--padrao" : "")"
+      style="@(!string.IsNullOrEmpty(Model.FotoUrl)
+          ? $"background-image: url('{Url.Content(Model.FotoUrl)}');"
+          : "")">
+</span>
+            <div class="perfil__nomes">
+                <h1 class="perfil__nome">@Model.Nome</h1>
+                <p class="perfil__usuario">@Model.Email.TrimStart('@')</p>
+            </div>
+        </div>
+
+        <ul class="perfil__estatisticas">
+            <li>Seguindo: @Model.QtdSeguindo</li>
+            <li>Curtidas: @Model.QtdCurtidas</li>
+            <li>Favoritas: @Model.QtdFavoritas</li>
+        </ul>
+
+        <form asp-controller="Perfil" asp-action="Editar" method="post" class="perfil__descricao">
+    <input type="hidden" name="usuarioId" value="@Model.UsuarioId" />
+    <input type="hidden" name="nome" value="@Model.Nome" />
+
+    <label for="inputDescricao" class="perfil__descricao-titulo" style="display: block; margin-bottom: 6px;">
+        Descrição
+    </label>
+
+    <input type="text"
+           id="inputDescricao"
+           name="descricao"
+           value="@Model.Descricao"
+           placeholder="Clique aqui para escrever sua descrição..."
+           class="perfil__descricao-input"
+           onchange="this.form.submit()" />
+</form>
+    </section>
+
+    <section class="playlists">
+        <h2 class="playlists__titulo">Playlists</h2>
+
+        @if (Model.Playlists.Any())
+        {
+            <ul class="playlists__lista">
+                @foreach (var playlist in Model.Playlists)
+                {
+                    <li class="playlist">
+                        <a asp-controller="Playlist" asp-action="Detalhes" asp-route-id="@playlist.Id" class="playlist__link">
+                            <span class="playlist__capa"
+                                  style="@(!string.IsNullOrEmpty(playlist.CapaUrl) ? $"background-image: url('{playlist.CapaUrl}'); background-size: cover;" : "background: linear-gradient(160deg, #5200c8, #261f33);")">
+                            </span>
+                            <span class="playlist__nome">@playlist.Nome</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Você ainda não possui playlists criadas.</p>
+        }
+    </section>
+</main>
