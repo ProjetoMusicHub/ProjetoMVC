@@ -30,10 +30,11 @@
 body {
   font-family: var(--fonte-texto);
   color: var(--cor-texto);
-  background: #e9e9ee;
+  background: var(--cor-fundo-conteudo); /* era #e9e9ee */
   min-height: 100vh;
   overflow-y: auto;
 }
+
 
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; }
@@ -95,8 +96,12 @@ ul, ol { list-style: none; }
 .campo-busca:focus-within { outline: 2px solid var(--cor-destaque); }
 
 .botao-cancelar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 36px;
   padding: 0 16px;
+  line-height: 1;
   border-radius: var(--raio-medio);
   background: var(--cor-campo);
   font-family: var(--fonte-titulo);
@@ -206,3 +211,4 @@ ul, ol { list-style: none; }
   font-size: 20px;
   font-weight: 300;
 }
+
