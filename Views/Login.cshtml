@@ -1,4 +1,4 @@
-@model ProjetoMVC.Models.LoginViewModel
+@model ProjetoMVC.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Login MusicHub";
@@ -7,6 +7,7 @@
 
 <!DOCTYPE html>
 <html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,38 +16,30 @@
     <link rel="stylesheet" href="~/css/telaLogin.css" asp-append-version="true">
     <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/svg+xml">
 </head>
+
 <body>
     <main class="tela-login">
         <section class="login" aria-label="Entrar no MusicHub">
             <img src="~/imgs/Logo vertical.svg" alt="Logo MusicHub">
 
-            <form asp-controller="Account"
-                  asp-action="Login"
-                  method="post">
+            <form asp-controller="Account" asp-action="Login" method="post">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]">
 
                 <div class="campos">
                     <div class="email">
                         <label asp-for="Email">E-mail</label>
-                        <input asp-for="Email"
-                               type="email"
-                               placeholder="Digite seu e-mail"
-                               autocomplete="username">
+                        <input asp-for="Email" type="email" placeholder="Digite seu e-mail" autocomplete="username">
                         <span asp-validation-for="Email" class="mensagem-validacao"></span>
                     </div>
 
                     <div class="senha">
                         <label asp-for="Senha">Senha</label>
-                        <input asp-for="Senha"
-                               type="password"
-                               placeholder="Digite sua senha"
+                        <input asp-for="Senha" type="password" placeholder="Digite sua senha"
                                autocomplete="current-password">
                         <span asp-validation-for="Senha" class="mensagem-validacao"></span>
                     </div>
-
-                    <div asp-validation-summary="ModelOnly" class="mensagem-erro"></div>
-
+                    <div asp-validation-summary="ModelOnly" class="erro-login"></div>
                     <button type="submit" class="botao-entrar">Entrar</button>
 
                     <div class="google">
@@ -60,12 +53,13 @@
                     </div>
 
                     <div class="esqueceuSenha">
-                        Esqueceu a senha?
                         <a href="/" class="voltar">Voltar</a>
+                        <span>Esqueceu a senha?</span>
                     </div>
                 </div>
             </form>
         </section>
     </main>
 </body>
+
 </html>

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ProjetoMVC.Models;
+namespace ProjetoMVC.ViewModels;
 
 public class LoginViewModel
 {
