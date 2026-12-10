@@ -27,6 +27,27 @@
     <section class="musichub-card-usuarios">
         <h1 class="musichub-titulo">LISTAGEM DE USUÁRIOS</h1>
 
+        <!-- Barra de pesquisa por nome -->
+        <div class="musichub-busca-wrapper">
+            <div class="musichub-busca-box">
+                <i class="fa-solid fa-magnifying-glass musichub-busca-icone" aria-hidden="true"></i>
+                <input type="text"
+                       id="pesquisaUsuario"
+                       class="musichub-busca-input"
+                       placeholder="Pesquisar usuário pelo nome..."
+                       autocomplete="off"
+                       aria-label="Pesquisar usuário pelo nome" />
+                <button type="button"
+                        id="limparPesquisaUsuario"
+                        class="musichub-busca-limpar"
+                        title="Limpar pesquisa"
+                        aria-label="Limpar pesquisa"
+                        style="display: none;">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
         @if (TempData["Sucesso"] != null)
         {
             <div class="alerta alerta--sucesso">@TempData["Sucesso"]</div>
@@ -46,10 +67,10 @@
                         <th class="col-acoes">Ações</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="corpoTabelaUsuarios">
                     @if (Model == null || !Model.Any())
                     {
-                        <tr>
+                        <tr class="linha-sem-dados">
                             <td colspan="4" class="musichub-vazio">
                                 Nenhum usuário cadastrado no banco de dados.
                             </td>
@@ -77,7 +98,7 @@
 
                             var ehAdminPrincipal = string.Equals(usuario.Email, "admin@musichub.com", StringComparison.OrdinalIgnoreCase);
 
-                            <tr>
+                            <tr class="linha-usuario">
                                 <td class="col-nome">
                                     <div class="usuario-info">
                                         @if (usarInicial)
@@ -118,9 +139,68 @@
                                 </td>
                             </tr>
                         }
+
+                        <tr id="linhaSemResultadoBusca" style="display: none;">
+                            <td colspan="4" class="musichub-vazio">
+                                Nenhum usuário encontrado com esse nome.
+                            </td>
+                        </tr>
                     }
                 </tbody>
             </table>
         </div>
     </section>
 </main>
+
+@section Scripts {
+    <script>
+        (function () {
+            const inputBusca = document.getElementById("pesquisaUsuario");
+            const btnLimpar = document.getElementById("limparPesquisaUsuario");
+            const linhasUsuario = Array.from(document.querySelectorAll("#corpoTabelaUsuarios .linha-usuario"));
+            const linhaSemResultado = document.getElementById("linhaSemResultadoBusca");
+
+            if (!inputBusca || linhasUsuario.length === 0) return;
+
+            function normalizar(texto) {
+                return (texto || "")
+                    .toString()
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .trim();
+            }
+
+            function filtrarUsuarios() {
+                const termo = normalizar(inputBusca.value);
+                let encontrados = 0;
+
+                btnLimpar.style.display = inputBusca.value.length > 0 ? "inline-flex" : "none";
+
+                linhasUsuario.forEach(function (linha) {
+                    const spanNome = linha.querySelector(".usuario-nome");
+                    const nomeUsuario = normalizar(spanNome ? spanNome.textContent : "");
+
+                    const corresponde = termo === "" || nomeUsuario.includes(termo);
+                    linha.style.display = corresponde ? "" : "none";
+
+                    if (corresponde) {
+                        encontrados++;
+                    }
+                });
+
+                if (linhaSemResultado) {
+                    linhaSemResultado.style.display = encontrados === 0 ? "" : "none";
+                }
+            }
+
+            inputBusca.addEventListener("input", filtrarUsuarios);
+
+            btnLimpar.addEventListener("click", function () {
+                inputBusca.value = "";
+                filtrarUsuarios();
+                inputBusca.focus();
+            });
+        })();
+    </script>
+}
