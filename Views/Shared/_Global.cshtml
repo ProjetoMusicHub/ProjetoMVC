@@ -10,24 +10,39 @@
 
     <nav class="barra-lateral__navegacao">
 
+        <!-- Perfil -->
         <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
            class="@(controllerAtual == "Perfil" ? "ativo" : "")">
             <img src="~/imgs/Icone ouvindo.svg" alt="">
         </a>
 
+        <!-- Biblioteca -->
         <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
            class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
             <img src="~/imgs/Icone biblioteca.svg" alt="">
         </a>
 
+        <!-- Músicas Favoritas -->
         <a asp-controller="Favoritas" asp-action="Index" aria-label="Músicas favoritas"
            class="@(controllerAtual == "Favoritas" ? "ativo" : "")">
             <img src="~/imgs/Icone musicas curtidas.svg" alt="">
         </a>
 
+        <!-- Listar Usuários (apenas Administrador) -->
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-controller="Usuario" asp-action="Index" aria-label="Listar usuários"
+               class="@(controllerAtual == "Usuario" ? "ativo" : "")">
+                <i class="fa-solid fa-users"></i>
+            </a>
+        }
+
     </nav>
 
-    <a href="/" class="barra-lateral__inicio" aria-label="Início">
+    <!-- Início (Home) -->
+    <a asp-controller="Home" asp-action="Index"
+       class="barra-lateral__inicio @(controllerAtual == "Home" ? "ativo" : "")"
+       aria-label="Início">
         <i class="fa-solid fa-house"></i>
     </a>
 
@@ -36,24 +51,28 @@
 <!-- HEADER -->
 <header class="barra-superior">
 
-    <a href="/" class="logotipo">
+    <!-- Logo -> Início -->
+    <a asp-controller="Home" asp-action="Index" class="logotipo">
         <img src="~/imgs/Logo horizontal.svg" alt="MusicHub">
     </a>
 
     <div class="barra-superior__direita">
 
-        <a href="#" class="botao-busca">
+        <!-- Buscar -->
+        <a asp-controller="Buscar" asp-action="Index" class="botao-busca">
             <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
         </a>
 
         <span class="divisor"></span>
 
+        <!-- Biblioteca -->
         <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
             <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
         </a>
 
         <span class="divisor"></span>
 
+        <!-- Avatar -> Perfil -->
         <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
             <img src="~/imgs/Icone perfil.svg" alt="Perfil">
         </a>
