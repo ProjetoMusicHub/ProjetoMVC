@@ -1,0 +1,126 @@
+@model IEnumerable<ProjetoMVC.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Listagem de Usuários";
+    var usuariosComInicial = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Maria Silva",
+        "João Neto",
+        "Pedro Henrique",
+        "Julia Batista"
+    };
+
+    var fallbackSvg = "data:image/svg+xml;utf8," + Uri.EscapeDataString(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+        "<circle cx='32' cy='32' r='32' fill='#1b0838'/>" +
+        "<circle cx='32' cy='23' r='10' fill='#d8c7ff'/>" +
+        "<path d='M13 54c0-10 8.5-16.5 19-16.5s19 6.5 19 16.5' fill='#d8c7ff'/>" +
+        "</svg>"
+    );
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/listar-usuarios.css" asp-append-version="true" />
+}
+
+<main class="musichub-listagem-wrapper">
+    <section class="musichub-card-usuarios">
+        <h1 class="musichub-titulo">LISTAGEM DE USUÁRIOS</h1>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="alerta alerta--sucesso">@TempData["Sucesso"]</div>
+        }
+        @if (TempData["Erro"] != null)
+        {
+            <div class="alerta alerta--erro">@TempData["Erro"]</div>
+        }
+
+        <div class="musichub-tabela-responsiva">
+            <table class="musichub-tabela">
+                <thead>
+                    <tr>
+                        <th class="col-nome">Nome</th>
+                        <th class="col-email">E-mail</th>
+                        <th class="col-data">Data de Cadastro</th>
+                        <th class="col-acoes">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="musichub-vazio">
+                                Nenhum usuário cadastrado no banco de dados.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var usuario in Model)
+                        {
+                            var nomeLimpo = usuario.Nome?.Trim() ?? "";
+                            var usarInicial = usuariosComInicial.Contains(nomeLimpo) && !string.IsNullOrEmpty(nomeLimpo);
+                            var inicial = usarInicial ? nomeLimpo.Substring(0, 1).ToUpperInvariant() : "";
+
+                            var caminhoBanco = usuario.CaminhoFoto?.Trim() ?? "";
+                            var nomeArquivo = System.IO.Path.GetFileName(caminhoBanco);
+                            var fotoPrimaria = string.IsNullOrWhiteSpace(caminhoBanco)
+                                ? fallbackSvg
+                                : Url.Content(caminhoBanco.StartsWith("/") || caminhoBanco.StartsWith("http")
+                                    ? caminhoBanco
+                                    : "~/" + caminhoBanco.TrimStart('~', '/'));
+
+                            var fotoAlternativa = !string.IsNullOrWhiteSpace(nomeArquivo)
+                                ? Url.Content($"~/imgs/{nomeArquivo}")
+                                : fallbackSvg;
+
+                            var ehAdminPrincipal = string.Equals(usuario.Email, "admin@musichub.com", StringComparison.OrdinalIgnoreCase);
+
+                            <tr>
+                                <td class="col-nome">
+                                    <div class="usuario-info">
+                                        @if (usarInicial)
+                                        {
+                                            <span class="usuario-avatar usuario-inicial" aria-hidden="true">@inicial</span>
+                                        }
+                                        else
+                                        {
+                                            <img src="@fotoPrimaria"
+                                                 alt=""
+                                                 class="usuario-avatar"
+                                                 data-alt-src="@fotoAlternativa"
+                                                 data-fallback-src="@fallbackSvg"
+                                                 onerror="if (this.dataset.altSrc && this.src !== window.location.origin + this.dataset.altSrc) { this.src = this.dataset.altSrc; } else { this.onerror = null; this.src = this.dataset.fallbackSrc; }" />
+                                        }
+                                        <span class="usuario-nome">@usuario.Nome</span>
+                                    </div>
+                                </td>
+                                <td class="col-email">@usuario.Email</td>
+                                <td class="col-data">@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
+                                <td class="col-acoes">
+                                    <div class="acoes-wrapper">
+                                        <a asp-action="Editar" asp-route-id="@usuario.IdUsuario"
+                                           class="btn-acao btn-editar" title="Editar">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+
+                                        @if (!ehAdminPrincipal)
+                                        {
+                                            <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post"
+                                                  onsubmit="return confirm('Deseja realmente excluir este usuário?');">
+                                                <button type="submit" class="btn-acao btn-excluir" title="Excluir">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
