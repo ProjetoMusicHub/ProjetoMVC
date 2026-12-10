@@ -116,9 +116,10 @@
     color: #fff;
     text-align: center;
 }
-.playlists_p{
+
+.playlists > p {
     color: #fff;
-    }
+}
 
 .playlist__capa {
     display: block;

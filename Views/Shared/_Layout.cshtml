@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@{
+    var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
@@ -14,7 +17,83 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
-    @await Html.PartialAsync("_Global")
+
+    <!-- BARRA LATERAL -->
+    <aside class="barra-lateral">
+
+        <button class="barra-lateral__alternar" type="button" aria-label="Expandir menu">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <nav class="barra-lateral__navegacao">
+
+            <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
+               class="@(controllerAtual == "Perfil" ? "ativo" : "")">
+                <img src="~/imgs/Icone ouvindo.svg" alt="">
+            </a>
+
+            <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
+               class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
+                <img src="~/imgs/Icone biblioteca.svg" alt="">
+            </a>
+
+            <a href="#" aria-label="Músicas favoritas">
+                <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+            </a>
+
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-controller="Usuario" asp-action="Index" aria-label="Listar usuários"
+                   class="@(controllerAtual == "Usuario" ? "ativo" : "")">
+                    <i class="fa-solid fa-users"></i>
+                </a>
+            }
+
+        </nav>
+
+        <a asp-controller="Home" asp-action="Index" class="barra-lateral__inicio" aria-label="Início">
+            <i class="fa-solid fa-house"></i>
+        </a>
+
+    </aside>
+
+    <!-- HEADER -->
+    <header class="barra-superior">
+
+        <a asp-controller="Home" asp-action="Index" class="logotipo">
+            <img src="~/imgs/Logo horizontal.svg" alt="MusicHub">
+        </a>
+
+        <div class="barra-superior__direita">
+
+            <a href="#" class="botao-busca">
+                <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
+            </a>
+
+            <span class="divisor"></span>
+
+            <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
+                <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
+            </a>
+
+            <span class="divisor"></span>
+
+            <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
+                <img src="~/imgs/Icone perfil.svg" alt="Perfil">
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0 0 0 12px;">
+                    <button type="submit" title="Sair"
+                            style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.2rem;">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            }
+
+        </div>
+    </header>
 
     @RenderBody()
 

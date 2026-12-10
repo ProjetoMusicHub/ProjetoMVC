@@ -9,11 +9,11 @@
 <main class="conteudo-principal">
     <section class="perfil">
         <div class="perfil__identidade">
-          <span class="avatar avatar--grande @(string.IsNullOrEmpty(Model.FotoUrl) ? "avatar--padrao" : "")"
-      style="@(!string.IsNullOrEmpty(Model.FotoUrl)
-          ? $"background-image: url('{Url.Content(Model.FotoUrl)}');"
-          : "")">
-</span>
+            <span class="avatar avatar--grande @(string.IsNullOrEmpty(Model.FotoUrl) ? "avatar--padrao" : "")"
+                  style="@(!string.IsNullOrEmpty(Model.FotoUrl)
+                      ? $"background-image: url('{Url.Content(Model.FotoUrl)}');"
+                      : "")">
+            </span>
             <div class="perfil__nomes">
                 <h1 class="perfil__nome">@Model.Nome</h1>
                 <p class="perfil__usuario">@Model.Email.TrimStart('@')</p>
@@ -25,23 +25,6 @@
             <li>Curtidas: @Model.QtdCurtidas</li>
             <li>Favoritas: @Model.QtdFavoritas</li>
         </ul>
-
-        <form asp-controller="Perfil" asp-action="Editar" method="post" class="perfil__descricao">
-    <input type="hidden" name="usuarioId" value="@Model.UsuarioId" />
-    <input type="hidden" name="nome" value="@Model.Nome" />
-
-    <label for="inputDescricao" class="perfil__descricao-titulo" style="display: block; margin-bottom: 6px;">
-        Descrição
-    </label>
-
-    <input type="text"
-           id="inputDescricao"
-           name="descricao"
-           value="@Model.Descricao"
-           placeholder="Clique aqui para escrever sua descrição..."
-           class="perfil__descricao-input"
-           onchange="this.form.submit()" />
-</form>
     </section>
 
     <section class="playlists">

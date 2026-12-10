@@ -19,6 +19,7 @@ public class AccountController : Controller
         _context = context;
     }
 
+    [HttpGet("/")]
     [HttpGet("/login")]
     public IActionResult Login(string? returnUrl = null)
     {
@@ -27,7 +28,6 @@ public class AccountController : Controller
 
         ViewData["ReturnUrl"] = returnUrl;
         return View("~/Views/Login.cshtml", new LoginViewModel());
-
     }
 
     [HttpPost("/login")]
@@ -39,7 +39,6 @@ public class AccountController : Controller
         if (!ModelState.IsValid)
             return View("~/Views/Login.cshtml", model);
 
-
         var email = model.Email.Trim();
         var usuario = await _context.Usuario.SingleOrDefaultAsync(u => u.Email == email);
 
@@ -47,7 +46,6 @@ public class AccountController : Controller
         {
             ModelState.AddModelError(string.Empty, "E-mail ou senha inválidos.");
             return View("~/Views/Login.cshtml", model);
-
         }
 
         // Se a senha no banco ainda estava em texto puro, converte para hash agora.
@@ -98,7 +96,7 @@ public class AccountController : Controller
                 != PasswordVerificationResult.Failed;
         }
 
-        // Legado: dados de teste (ex.: 'hash_maria_123') estão em texto puro.
+        // Legado: dados de teste estão em texto puro.
         var a = System.Text.Encoding.UTF8.GetBytes(usuario.Senha);
         var b = System.Text.Encoding.UTF8.GetBytes(senhaDigitada);
         return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(a, b);

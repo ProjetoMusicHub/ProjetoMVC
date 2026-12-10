@@ -1,9 +1,12 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
 
 namespace ProjetoMVC.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class UsuarioController : Controller
     {
         private readonly AppDbContext _context;
@@ -13,12 +16,19 @@ namespace ProjetoMVC.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? busca)
         {
-            var usuarios = await _context.Usuario
-                .AsNoTracking()
-                .ToListAsync();
+            var query = _context.Usuario.AsNoTracking().AsQueryable();
 
+            if (!string.IsNullOrWhiteSpace(busca))
+            {
+                var termo = busca.Trim();
+                query = query.Where(u => u.Nome.Contains(termo) || u.Email.Contains(termo));
+            }
+
+            ViewData["Busca"] = busca;
+
+            var usuarios = await query.OrderBy(u => u.Nome).ToListAsync();
             return View(usuarios);
         }
 
@@ -48,7 +58,7 @@ namespace ProjetoMVC.Controllers
             }
 
             var emailEmUso = await _context.Usuario
-                .AnyAsync(u => u.Email == email && u.IdUsuario != id);
+                .AnyAsync(u => u.Email == email.Trim() && u.IdUsuario != id);
 
             if (emailEmUso)
             {
@@ -76,8 +86,15 @@ namespace ProjetoMVC.Controllers
 
             if (usuario == null) return NotFound();
 
+            // Ninguém exclui a si mesmo
+            if (id == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!))
+            {
+                TempData["Erro"] = "Você não pode excluir a sua própria conta.";
+                return RedirectToAction(nameof(Index));
+            }
+
             // Protege o administrador principal
-            if (usuario.Email == "admin@musichub.com")
+            if (string.Equals(usuario.Email, "admin@musichub.com", StringComparison.OrdinalIgnoreCase))
             {
                 TempData["Erro"] = "O administrador principal não pode ser excluído.";
                 return RedirectToAction(nameof(Index));
@@ -88,9 +105,17 @@ namespace ProjetoMVC.Controllers
             _context.RemoveRange(usuario.Favorito);
 
             _context.Usuario.Remove(usuario);
-            await _context.SaveChangesAsync();
 
-            TempData["Sucesso"] = "Usuário excluído com sucesso!";
+            try
+            {
+                await _context.SaveChangesAsync();
+                TempData["Sucesso"] = "Usuário excluído com sucesso!";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Erro"] = "Não foi possível excluir: o usuário tem playlists ou histórico vinculados.";
+            }
+
             return RedirectToAction(nameof(Index));
         }
     }
