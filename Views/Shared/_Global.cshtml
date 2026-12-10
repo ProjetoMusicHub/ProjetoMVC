@@ -1,3 +1,7 @@
+
+<title>@ViewData["Title"]</title>
+<link rel="icon" type="image/svg+xml" href="~/imgs/Logo%20MusicHub%20reduzida.svg" />
+
 @{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
 }
@@ -21,7 +25,8 @@
         </a>
 
         @* TODO: link para a tela de Músicas Favoritas (ainda não criada) *@
-        <a href="#" aria-label="Músicas favoritas">
+        <a asp-controller="Favoritas" asp-action="Index" aria-label="Músicas favoritas"
+            class="@(controllerAtual == "Favoritas" ? "ativo" : "")">
             <img src="~/imgs/Icone musicas curtidas.svg" alt="">
         </a>
 
@@ -63,3 +68,6 @@
 
     </div>
 </header>
+
+<link rel="stylesheet" href="~/css/global.css" asp-append-version="true" />
+@RenderBody()

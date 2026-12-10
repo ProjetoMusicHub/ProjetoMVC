@@ -1,0 +1,185 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: #1d084b;
+    overflow-x: hidden;
+}
+
+.pagina-favoritas {
+    margin-top: var(--topo-altura);
+    margin-left: var(--lateral-largura);
+    min-height: calc(100vh - var(--topo-altura));
+    padding: 44px 64px 64px 56px;
+    background: linear-gradient(135deg, #4b09c9 0%, #360796 42%, #1d084b 100%);
+    color: #fff;
+    font-family: "Zilla Slab", Georgia, serif;
+}
+
+.cabecalho-favoritas {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.capa-coracao {
+    width: 176px;
+    height: 176px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #5d18e8 0%, #2c077a 100%);
+    box-shadow: 0 12px 28px rgba(10, 0, 35, 0.45);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.capa-coracao i {
+    font-size: 72px;
+    color: #fff;
+}
+
+.info-favoritas h1 {
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 14px;
+}
+
+.subtitulo-favoritas {
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.barra-acoes {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-top: 26px;
+    margin-bottom: 34px;
+}
+
+.btn-play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background-color: #29a8df;
+    color: #160936;
+    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.btn-play:hover {
+    transform: scale(1.05);
+    filter: brightness(1.08);
+}
+
+.btn-acao-icone {
+    color: #fff;
+    background: transparent;
+    border: 0;
+    text-decoration: none;
+    font-size: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    opacity: 0.92;
+}
+
+.btn-acao-icone:hover {
+    opacity: 1;
+    color: #38b6ff;
+}
+
+.btn-circulo {
+    width: 34px;
+    height: 34px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    justify-content: center;
+}
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tabela-favoritas {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 1.02rem;
+}
+
+.tabela-favoritas thead th {
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.88);
+    padding: 10px 14px 18px;
+}
+
+.tabela-favoritas tbody td {
+    padding: 10px 14px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, 0.96);
+}
+
+.celula-musica {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.miniatura-capa {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.col-num {
+    width: 44px;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.col-album,
+.col-data,
+.col-tempo {
+    text-align: center;
+}
+
+.tabela-favoritas thead th.col-titulo {
+    padding-left: 64px;
+}
+
+.linha-vazia {
+    text-align: center;
+    padding: 28px !important;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+@media (max-width: 640px) {
+    .pagina-favoritas {
+        padding: 28px 18px 48px;
+    }
+
+    .cabecalho-favoritas {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .capa-coracao {
+        width: 132px;
+        height: 132px;
+    }
+
+    .col-data {
+        display: none;
+    }
+}
