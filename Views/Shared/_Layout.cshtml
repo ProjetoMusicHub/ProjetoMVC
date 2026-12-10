@@ -17,11 +17,6 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
-<<<<<<< HEAD
-    
-    @await Html.PartialAsync("_Global")
-    
-=======
 
     <!-- BARRA LATERAL -->
     <aside class="barra-lateral">
@@ -44,6 +39,12 @@
 
             <a href="#" aria-label="Músicas favoritas">
                 <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+            </a>
+
+            <!-- TODO: quando o login existir, mostrar só para administrador -->
+            <a asp-controller="Usuario" asp-action="Index" aria-label="Listar usuários"
+               class="@(controllerAtual == "Usuario" ? "ativo" : "")">
+                <i class="fa-solid fa-users"></i>
             </a>
 
         </nav>
@@ -82,7 +83,6 @@
         </div>
     </header>
 
->>>>>>> main
     @RenderBody()
 
     <script src="~/js/global.js" asp-append-version="true"></script>
