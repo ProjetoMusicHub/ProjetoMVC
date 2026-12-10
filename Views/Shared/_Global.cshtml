@@ -2,9 +2,9 @@
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 <!-- BARRA LATERAL -->
-<aside class="barra-lateral">
+<aside class="barra-lateral" id="barraLateral">
 
-    <button class="barra-lateral__alternar" type="button" aria-label="Expandir menu">
+    <button class="barra-lateral__alternar" id="btnAlternarMenu" type="button" aria-label="Expandir menu" aria-expanded="false">
         <i class="fa-solid fa-chevron-right"></i>
     </button>
 
@@ -13,22 +13,26 @@
         <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
            class="@(controllerAtual == "Perfil" ? "ativo" : "")">
             <img src="~/imgs/Icone ouvindo.svg" alt="">
+            <span>Perfil</span>
         </a>
 
         <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
            class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
             <img src="~/imgs/Icone biblioteca.svg" alt="">
+            <span>Biblioteca</span>
         </a>
 
         <a asp-controller="Favoritas" asp-action="Index" aria-label="Músicas favoritas"
            class="@(controllerAtual == "Favoritas" ? "ativo" : "")">
             <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+            <span>Músicas curtidas</span>
         </a>
 
     </nav>
 
     <a href="/" class="barra-lateral__inicio" aria-label="Início">
         <i class="fa-solid fa-house"></i>
+        <span>Início</span>
     </a>
 
 </aside>
