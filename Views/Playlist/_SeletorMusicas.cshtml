@@ -1,0 +1,45 @@
+@model SeletorMusicasViewModel
+
+@* Lista de músicas com busca e caixas de seleção (campo "IdsMusicas").
+   Deve ficar dentro de um <form>; o comportamento está em wwwroot/js/playlist.js *@
+
+<div class="seletor" id="seletorMusicas">
+
+    <div class="seletor-busca">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="buscaMusica" placeholder="Buscar por música, artista ou álbum"
+               autocomplete="off" aria-label="Buscar músicas">
+    </div>
+
+    @if (Model.Musicas.Count == 0)
+    {
+        <p class="seletor-vazio">Nenhuma música disponível.</p>
+    }
+    else
+    {
+        <ul class="seletor-lista">
+            @foreach (var musica in Model.Musicas)
+            {
+                <li class="seletor-item" data-busca="@(musica.Titulo + " " + musica.Artista + " " + musica.Album)">
+                    <label class="seletor-opcao">
+                        <input type="checkbox" name="IdsMusicas" value="@musica.IdMusica"
+                               checked="@Model.Selecionadas.Contains(musica.IdMusica)">
+                        <img src="@musica.CapaUrl" alt="" class="seletor-capa" loading="lazy">
+                        <span class="seletor-texto">
+                            <strong>@musica.Titulo</strong>
+                            <small>@musica.Artista</small>
+                        </span>
+                        <span class="seletor-album">@musica.Album</span>
+                        <span class="seletor-tempo">@musica.Minutagem</span>
+                        <span class="seletor-marca" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    </label>
+                </li>
+            }
+        </ul>
+
+        <p class="seletor-vazio" id="seletorSemResultado" hidden>Nenhuma música encontrada.</p>
+    }
+
+    <p class="seletor-contador" aria-live="polite"><span id="seletorContador">0</span> selecionada(s)</p>
+
+</div>

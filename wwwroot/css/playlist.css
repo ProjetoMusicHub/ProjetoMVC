@@ -1,0 +1,465 @@
+/* Telas de Playlist (Criar e Detalhes)
+   As variáveis --topo-altura e --lateral-largura vêm do global.css */
+
+body.pagina-playlist {
+    margin: 0;
+    min-height: 100vh;
+    background: #1d084b;
+    color: #fff;
+    font-family: "Zilla Slab", Georgia, serif;
+}
+
+.playlist-conteudo,
+.playlist-conteudo *,
+.playlist-conteudo *::before,
+.playlist-conteudo *::after {
+    box-sizing: border-box;
+}
+
+:where(.playlist-conteudo) a { color: inherit; text-decoration: none; }
+:where(.playlist-conteudo) img { display: block; }
+.playlist-conteudo [hidden] { display: none !important; }
+
+.playlist-conteudo {
+    margin-top: var(--topo-altura);
+    margin-left: var(--lateral-largura);
+    min-height: calc(100vh - var(--topo-altura));
+    padding: 40px 56px 64px;
+    background: linear-gradient(135deg, #4b09c9 0%, #360796 42%, #1d084b 100%);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.playlist-titulo {
+    margin: 0 0 32px;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+/* ===== Capa (quadrada, igual ao "coração" de Músicas favoritas) ===== */
+.capa-quadrada {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #5d18e8 0%, #2c077a 100%);
+    box-shadow: 0 12px 28px rgba(10, 0, 35, .45);
+}
+
+.capa-quadrada i { font-size: 72px; color: rgba(255, 255, 255, .9); }
+.capa-quadrada img { width: 100%; height: 100%; object-fit: cover; }
+
+.capa-quadrada--form { width: 240px; height: 240px; }
+.capa-quadrada--detalhe { width: 200px; height: 200px; }
+
+/* ===== Formulário de criação ===== */
+.playlist-form {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    gap: 48px;
+    max-width: 1040px;
+    margin: 0 auto;
+}
+
+.playlist-capa-bloco {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.grupo-campo {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.grupo-campo + .grupo-campo { margin-top: 28px; }
+
+.rotulo-campo {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.campo-texto {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    background: #fff;
+    background-clip: padding-box;
+    color: #222;
+    font: inherit;
+    font-size: 1rem;
+    box-shadow: inset 0 3px 5px rgba(0, 0, 0, .25);
+    outline: none;
+}
+
+.campo-texto:focus { border-color: #26a1d7; }
+
+/* Botão de escolher arquivo (mesmo visual do Cadastrar música) */
+.arquivo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 240px;
+    height: 38px;
+    border: 1px dashed #888;
+    border-radius: 5px;
+    background: #ddd;
+    color: #000;
+    font-size: .95rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.arquivo:hover { background: #eee; }
+
+.arquivo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.playlist-capa-bloco:focus-within .arquivo { outline: 2px solid #26a1d7; outline-offset: 2px; }
+
+.arquivo-nome {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .85rem;
+    color: #cfc3f5;
+}
+
+/* ===== Seletor de músicas ===== */
+.seletor {
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 14px;
+    background: rgba(20, 8, 60, .55);
+}
+
+.seletor-busca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 42px;
+    margin-bottom: 10px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: #2b0c72;
+}
+
+.seletor-busca input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.seletor-busca input::placeholder { color: #d9cff5; opacity: .8; }
+
+.seletor-lista {
+    max-height: 380px;
+    margin: 0;
+    padding: 0 4px 0 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-color: #6b3fd6 transparent;
+}
+
+.seletor-opcao {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 160px) 52px 26px;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.seletor-opcao:hover { background: rgba(255, 255, 255, .07); }
+
+.seletor-item:has(input:checked) .seletor-opcao { background: rgba(38, 161, 215, .18); }
+
+/* O checkbox real fica invisível, mas continua focável pelo teclado */
+.seletor-opcao input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.seletor-capa {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .12);
+}
+
+.seletor-texto { display: flex; flex-direction: column; min-width: 0; }
+
+.seletor-texto strong,
+.seletor-texto small,
+.seletor-album {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seletor-texto strong { font-weight: 600; font-size: 1.02rem; }
+.seletor-texto small { color: rgba(255, 255, 255, .7); font-size: .88rem; }
+
+.seletor-album,
+.seletor-tempo {
+    color: rgba(255, 255, 255, .8);
+    font-size: .95rem;
+}
+
+.seletor-tempo { text-align: right; }
+
+.seletor-marca {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid rgba(255, 255, 255, .5);
+    border-radius: 50%;
+    color: transparent;
+    font-size: .7rem;
+}
+
+.seletor-opcao input:checked ~ .seletor-marca {
+    border-color: #26a1d7;
+    background: #26a1d7;
+    color: #160936;
+}
+
+.seletor-opcao input:focus-visible ~ .seletor-marca {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.seletor-vazio {
+    margin: 14px 0;
+    text-align: center;
+    color: rgba(255, 255, 255, .75);
+}
+
+.seletor-contador {
+    margin: 10px 4px 0;
+    font-size: .9rem;
+    color: #cfc3f5;
+}
+
+/* ===== Botões ===== */
+.botoes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 36px;
+}
+
+.botoes--esquerda { align-items: flex-start; margin-top: 18px; }
+
+.botao-principal {
+    width: 200px;
+    height: 42px;
+    border: 0;
+    border-radius: 6px;
+    background: #9333ea;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
+    color: #fff;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.botao-principal:hover { background: #a855f7; }
+.botao-principal:disabled { opacity: .6; cursor: default; }
+
+.botao-cancelar {
+    color: #f00;
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ===== Mensagens ===== */
+.erro {
+    margin-top: 4px;
+    color: #ffd6d6;
+    font-size: .95rem;
+}
+
+.aviso {
+    width: min(100%, 640px);
+    margin: 0 auto 18px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.aviso--sucesso { background: #1f7a4d; }
+.aviso--erro { background: #8c1d2f; }
+.aviso--erro:empty { display: none; }
+.aviso--erro ul { margin: 0; padding: 0; list-style: none; }
+
+/* ===== Detalhes: cabeçalho ===== */
+.cabecalho-playlist {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 36px;
+}
+
+.info-playlist { min-width: 0; }
+
+.info-playlist__tipo {
+    margin: 0 0 6px;
+    font-size: .95rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, .8);
+}
+
+.info-playlist h1 {
+    margin: 0 0 14px;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.info-playlist__subtitulo {
+    margin: 0;
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, .9);
+}
+
+/* ===== Detalhes: tabela de músicas (mesmo visual de Músicas favoritas) ===== */
+.tabela-container { position: relative; width: 100%; overflow-x: auto; }
+
+.tabela-playlist {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 1.02rem;
+}
+
+.tabela-playlist thead th {
+    padding: 10px 14px 18px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, .88);
+}
+
+.tabela-playlist tbody td {
+    padding: 10px 14px;
+    vertical-align: middle;
+    color: rgba(255, 255, 255, .96);
+}
+
+.tabela-playlist tbody tr:hover { background: rgba(255, 255, 255, .05); }
+
+.tabela-playlist thead th.col-titulo { padding-left: 64px; }
+
+.col-num { width: 44px; color: rgba(255, 255, 255, .8); }
+.col-album,
+.col-tempo { text-align: center; }
+.col-acao { width: 52px; text-align: center; }
+
+.celula-musica { display: flex; align-items: center; gap: 16px; }
+
+.celula-musica__texto { display: flex; flex-direction: column; min-width: 0; }
+.celula-musica__texto small { color: rgba(255, 255, 255, .7); font-size: .88rem; }
+
+.miniatura-capa {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, .12);
+}
+
+.linha-vazia {
+    padding: 28px !important;
+    text-align: center;
+    color: rgba(255, 255, 255, .75) !important;
+}
+
+.botao-remover {
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255, 255, 255, .7);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.botao-remover:hover,
+.botao-remover:focus-visible { background: rgba(255, 107, 107, .18); color: #ff6b6b; }
+
+/* ===== Detalhes: adicionar músicas ===== */
+.playlist-adicionar {
+    max-width: 900px;
+    margin-top: 48px;
+}
+
+.playlist-adicionar h2 {
+    margin: 0 0 14px;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* ===== Telas pequenas ===== */
+@media (max-width: 860px) {
+    .playlist-form { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .playlist-capa-bloco { align-items: center; }
+    .seletor-opcao { grid-template-columns: 44px minmax(0, 1fr) 52px 26px; }
+    .seletor-album { display: none; }
+}
+
+@media (max-width: 640px) {
+    .playlist-conteudo { padding: 28px 18px 48px; }
+
+    .cabecalho-playlist { flex-direction: column; align-items: flex-start; gap: 18px; }
+    .capa-quadrada--detalhe { width: 150px; height: 150px; }
+
+    .col-album { display: none; }
+
+    .tabela-playlist thead th,
+    .tabela-playlist tbody td { padding-left: 8px; padding-right: 8px; }
+
+    .tabela-playlist thead th.col-titulo { padding-left: 60px; }
+    .celula-musica { gap: 12px; }
+    .col-num { width: 28px; }
+    .col-acao { width: 40px; }
+}

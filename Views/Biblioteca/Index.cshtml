@@ -52,21 +52,21 @@
             }
             else
             {
+                if (abaPlaylists)
+                {
+                    <a class="item" asp-controller="Playlist" asp-action="Criar">
+                        <div class="capa capa--quadrada">
+                            <img src="~/imgs/addPodcast.svg" alt="">
+                        </div>
+                        <span class="item__nome">Criar playlist</span>
+                    </a>
+                }
+
                 if (!Model.Itens.Any())
                 {
                     <p class="lista__vazio">
                         @(abaPlaylists ? "Você ainda não tem playlists." : "Você ainda não segue nenhum artista.")
                     </p>
-                }
-                @if (abaPlaylists)
-                {
-                    @* TODO: trocar href="#" pela página de criar playlist, ex.: asp-controller="Playlist" asp-action="Criar" *@
-                    <a class="item" href="#">
-                        <div class="capa capa--quadrada">
-                            <img src="~/imgs/addPodcast.svg" alt="">
-                        </div>
-                        <span class="item__nome">Adicionar Playlist</span>
-                    </a>
                 }
 
                 
@@ -79,7 +79,6 @@
                             <div class="capa">
                                 <img src="@Url.Content(item.CaminhoImagem)" alt="">
                             </div>
-                            
                         }
                         else
                         {
