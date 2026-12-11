@@ -63,10 +63,10 @@ public class BibliotecaController : Controller
         }
         else if (abaAtiva == BibliotecaViewModel.AbaArtistas)
         {
-            // Artistas que o usuário segue
-            List<Artista> artistas = await _context.ArtistaSeguido
-                .Where(s => s.IdUsuario == idUsuario)
-                .Select(s => s.IdArtistaNavigation)
+            // Artistas que o ouvinte segue
+            List<Artista> artistas = await _context.Ouvinte
+                .Where(o => o.IdOuvinte == idUsuario)
+                .SelectMany(o => o.IdArtista)
                 .OrderBy(a => a.Nome)
                 .ToListAsync();
 
@@ -80,6 +80,7 @@ public class BibliotecaController : Controller
                 })
                 .ToList();
         }
+
 
         // Aba Podcasts: nada a buscar no banco (os botões são fixos na view)
 
@@ -101,7 +102,7 @@ public class BibliotecaController : Controller
         return null;
     }
 
-        private string LinkArtista(int idArtista)
+    private string LinkArtista(int idArtista)
     {
         return Url.Action("Detalhes", "Artista", new { id = idArtista }) ?? "#";
     }
