@@ -260,3 +260,34 @@ body.menu-expandido .barra-lateral__inicio {
     --lateral-largura: 56px;
   }
 }
+/* ===== Barra lateral ===== */
+.barra-lateral {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--lateral-largura);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, #3a0896 0px, #5810d4 320px, #7420f0 650px);
+  background-attachment: fixed;
+  z-index: 20;
+}
+
+/* ===== Header (barra superior) ===== */
+.barra-superior {
+  position: fixed;
+  top: 0;
+  left: var(--lateral-largura);
+  right: 0;
+  height: var(--topo-altura);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 29px 0 36px;
+  background: linear-gradient(135deg, #3a0896 0px, #5810d4 320px, #7420f0 650px);
+  background-attachment: fixed;
+  box-shadow: 0 4px 14px rgba(10, 0, 40, .45);
+  z-index: 10;
+}

@@ -62,7 +62,7 @@ public class BibliotecaController : Controller
         }
         else if (abaAtiva == BibliotecaViewModel.AbaArtistas)
         {
-            // Artistas que o usuário segue (relação muitos-para-muitos configurada em Ouvinte.IdArtista)
+            // Artistas que o ouvinte segue.
             List<Artista> artistas = await _context.Ouvinte
                 .Where(o => o.IdOuvinte == idUsuario)
                 .SelectMany(o => o.IdArtista)
@@ -79,6 +79,7 @@ public class BibliotecaController : Controller
                 })
                 .ToList();
         }
+
 
         // Aba Podcasts: nada a buscar no banco (os botões são fixos na view)
 
