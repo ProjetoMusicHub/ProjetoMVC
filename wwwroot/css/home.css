@@ -1,0 +1,104 @@
+.home {
+    --altura-topo: 100px;   
+    min-height: 100vh;
+    padding: calc(var(--altura-topo) + 28px) 32px 40px;
+    background: linear-gradient(180deg, #4b00c9 0%, #2b1260 55%, #1f1a2e 100%);
+    color: #fff;
+}
+.home__banner {
+    max-width: 1020px;
+    margin: 0 auto 28px;
+    padding: 24px;
+    background: #fff;
+    border: 2px solid #2d9cdb;
+    border-radius: 18px;
+}
+
+.home__banner img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Lista de músicas */
+.home__secao {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.home__titulo {
+    margin: 0 0 14px;
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.home__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 24px;
+}
+
+.card-musica {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 14px 10px;
+    background: #fffafa;
+    border-radius: 8px;
+    color: #111;
+    text-align: center;
+}
+
+.card-musica__capa {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    margin-bottom: 10px;
+    border-radius: 2px;
+    background: linear-gradient(160deg, #5200c8, #261f33);
+    background-size: cover;
+    background-position: center;
+}
+
+.card-musica__play {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #2d9cdb;
+    color: #fff;
+    font-size: .8rem;
+    cursor: pointer;
+    transition: transform .15s;
+}
+
+.card-musica__play:hover { transform: scale(1.1); }
+
+.card-musica__titulo {
+    font-weight: bold;
+    font-size: .95rem;
+}
+
+.card-musica__artista {
+    font-size: .7rem;
+    color: #555;
+}
+
+.home__vazio { color: rgba(255,255,255,.7); }
+
+@media (max-width: 700px) {
+    .home { padding: 16px; }
+    .home__banner { padding: 12px; }
+}
+
+.card-musica__play.tocando { background: #7c3aed; }
+.card-musica__play:disabled { opacity: .4; cursor: not-allowed; }

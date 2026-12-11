@@ -1,24 +1,31 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjetoMVC.Models;
 
-namespace ProjetoMVC.Controllers;
-
-public class HomeController : Controller
+namespace ProjetoMVC.Controllers
 {
-    public IActionResult Index()
+    [Authorize]
+    public class HomeController : Controller
     {
-        return View();
-    }
+        public IActionResult Index()
+        {
+            // TODO: trocar por consulta ao banco quando a tabela de músicas estiver pronta
+            var viewModel = new HomeViewModel
+            {
+                MaisEscutadas = new List<MusicaCardViewModel>
+                {
+                    new() { Id = 1, Titulo = "Hotline Bling", Artista = "Drake",             CapaUrl = "~/imgs/Musica Hotling Bling.svg", AudioUrl = "~/audio/Hotline bling.mp3" },
+                    new() { Id = 2, Titulo = "Billie Jean",   Artista = "Michael Jackson",   CapaUrl = "~/imgs/Musica Billie Jean.svg", AudioUrl = "~/audio/billie Jean.mp3" },
+                    new() { Id = 3, Titulo = "Noite Fria",    Artista = "MC IG",             CapaUrl = "~/imgs/Musica Noite Fria.svg" },
+                    new() { Id = 4, Titulo = "Cherry Wave",   Artista = "Deftones",          CapaUrl = "~/imgs/Musica Cherry Waves.svg" },
+                    new() { Id = 5, Titulo = "See You Again", Artista = "Tyler, The Creator", CapaUrl = "~/imgs/Musica See You Again.svg" }
+                }
+            };
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+            return View(viewModel);
+        }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        [AllowAnonymous]
+        public IActionResult Error() => Content("Ocorreu um erro.");
     }
 }
