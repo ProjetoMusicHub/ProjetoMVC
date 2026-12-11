@@ -3,8 +3,6 @@
 
 /* =========================================================
    GLOBAL — barra lateral + header
-   Markup injetado por Styles/global.js em todas as páginas
-   (exceto telaLogin e Cadastrar).
    As páginas usam as variáveis abaixo para deixar espaço
    para o header (topo) e para a barra lateral.
 ========================================================= */
@@ -120,7 +118,7 @@
 .logotipo img {
   height: 140px;
   position: relative;
-  top: 11px; /* o desenho fica acima do centro do SVG, então descemos um pouco */
+  top: 11px;
 }
 
 .barra-superior__direita {
@@ -165,7 +163,26 @@
 
 .link-biblioteca img { height: 30px; }
 
-.avatar img { height: 35px; }
+/* Avatar do usuário no Header */
+.barra-superior .avatar {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.barra-superior .avatar img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 .botao-configuracoes img { height: 30px; }
 
 /* ===== Mobile ===== */
@@ -182,7 +199,6 @@
   .botao-busca { padding: 0 10px; }
   .barra-superior__direita { gap: 14px; }
 }
-<<<<<<< HEAD
 
 /* ===== Estado Expandido do Menu Lateral ===== */
 body.menu-expandido {
@@ -244,5 +260,3 @@ body.menu-expandido .barra-lateral__inicio {
     --lateral-largura: 56px;
   }
 }
-=======
->>>>>>> feature-biblioteca

@@ -1,5 +1,29 @@
+@using System.Security.Claims
+@using ProjetoMVC.Data
+@inject AppDbContext _context
+
 @{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var idUsuarioStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    string fotoPerfil = Url.Content("~/imgs/Icone perfil.svg");
+
+    if (int.TryParse(idUsuarioStr, out int idUsuario))
+    {
+        var caminhoDb = _context.Usuario
+            .Where(u => u.IdUsuario == idUsuario)
+            .Select(u => u.CaminhoFoto)
+            .FirstOrDefault();
+
+        if (!string.IsNullOrWhiteSpace(caminhoDb))
+        {
+            fotoPerfil = Url.Content(
+                caminhoDb.StartsWith("~") || caminhoDb.StartsWith("/")
+                    ? caminhoDb
+                    : "~/" + caminhoDb.TrimStart('/')
+            );
+        }
+    }
 }
 <!-- BARRA LATERAL -->
 <aside class="barra-lateral" id="barraLateral">
@@ -78,7 +102,7 @@
 
         <!-- Avatar -> Perfil -->
         <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
-            <img src="~/imgs/Icone perfil.svg" alt="Perfil">
+            <img src="@fotoPerfil" alt="Perfil" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
         </a>
 
     </div>

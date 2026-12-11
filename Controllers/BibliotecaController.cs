@@ -21,7 +21,6 @@ public class BibliotecaController : Controller
         _environment = environment;
     }
 
-
     [HttpGet]
     public async Task<IActionResult> Index(string? aba)
     {
@@ -63,10 +62,10 @@ public class BibliotecaController : Controller
         }
         else if (abaAtiva == BibliotecaViewModel.AbaArtistas)
         {
-            // Artistas que o usuário segue
-            List<Artista> artistas = await _context.ArtistaSeguido
-                .Where(s => s.IdUsuario == idUsuario)
-                .Select(s => s.IdArtistaNavigation)
+            // Artistas que o usuário segue (relação muitos-para-muitos configurada em Ouvinte.IdArtista)
+            List<Artista> artistas = await _context.Ouvinte
+                .Where(o => o.IdOuvinte == idUsuario)
+                .SelectMany(o => o.IdArtista)
                 .OrderBy(a => a.Nome)
                 .ToListAsync();
 
@@ -101,7 +100,7 @@ public class BibliotecaController : Controller
         return null;
     }
 
-        private string LinkArtista(int idArtista)
+    private string LinkArtista(int idArtista)
     {
         return Url.Action("Detalhes", "Artista", new { id = idArtista }) ?? "#";
     }
