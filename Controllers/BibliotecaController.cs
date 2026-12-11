@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
@@ -7,31 +8,20 @@ using ProjetoMVC.ViewModels;
 
 namespace ProjetoMVC.Controllers;
 
+[Authorize]
 public class BibliotecaController : Controller
 {
-    // TODO: remover junto com o usuário temporário abaixo quando o login existir.
-    private const int IdUsuarioTemporario = 1;
-
     private readonly AppDbContext _context;
-    private readonly IWebHostEnvironment _environment;
 
-    public BibliotecaController(AppDbContext context, IWebHostEnvironment environment)
+    public BibliotecaController(AppDbContext context)
     {
         _context = context;
-        _environment = environment;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index(string? aba)
     {
-        int? idUsuarioLogado = ObterIdUsuario();
-
-        if (idUsuarioLogado == null)
-        {
-            return Unauthorized();
-        }
-
-        int idUsuario = idUsuarioLogado.Value;
+        int idUsuario = ObterIdUsuario();
 
         // Qualquer valor inválido cai em Artistas
         string abaAtiva = (aba ?? "").ToLowerInvariant() switch
@@ -62,7 +52,6 @@ public class BibliotecaController : Controller
         }
         else if (abaAtiva == BibliotecaViewModel.AbaArtistas)
         {
-            // Artistas que o usuário segue (relação muitos-para-muitos configurada em Ouvinte.IdArtista)
             List<Artista> artistas = await _context.Ouvinte
                 .Where(o => o.IdOuvinte == idUsuario)
                 .SelectMany(o => o.IdArtista)
@@ -80,24 +69,13 @@ public class BibliotecaController : Controller
                 .ToList();
         }
 
-        // Aba Podcasts: nada a buscar no banco (os botões são fixos na view)
-
         return View(model);
     }
 
-    private int? ObterIdUsuario()
+    // Lê o id do usuário que fez login (gravado no cookie pelo AccountController)
+    private int ObterIdUsuario()
     {
-        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int id))
-        {
-            return id;
-        }
-
-        if (_environment.IsDevelopment())
-        {
-            return IdUsuarioTemporario;
-        }
-
-        return null;
+        return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     }
 
     private string LinkArtista(int idArtista)
