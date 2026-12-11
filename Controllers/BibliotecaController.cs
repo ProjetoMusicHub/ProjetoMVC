@@ -62,7 +62,7 @@ public class BibliotecaController : Controller
         }
         else if (abaAtiva == BibliotecaViewModel.AbaArtistas)
         {
-            // Artistas que o ouvinte segue
+            // Artistas que o ouvinte segue.
             List<Artista> artistas = await _context.Ouvinte
                 .Where(o => o.IdOuvinte == idUsuario)
                 .SelectMany(o => o.IdArtista)
