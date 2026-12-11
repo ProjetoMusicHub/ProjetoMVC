@@ -4,6 +4,7 @@
 
 @{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
 
     var idUsuarioStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
     string fotoPerfil = Url.Content("~/imgs/Icone perfil.svg");
@@ -69,12 +70,24 @@
                 <span>Músicas curtidas</span>
             </a>
 
+            <a asp-controller="Musica" asp-action="Cadastrar" aria-label="Cadastrar música"
+               class="@(controllerAtual == "Musica" && actionAtual == "Cadastrar" ? "ativo" : "")">
+                <img src="~/imgs/Icone cadastrar musica.png" alt="">
+                <span>Cadastrar música</span>
+            </a>
+
             @if (User.IsInRole("Administrador"))
             {
                 <a asp-controller="Usuario" asp-action="Index" aria-label="Listar usuários"
-                   class="@(controllerAtual == "Usuario" ? "ativo" : "")">
+                   class="@(controllerAtual == "Usuario" && actionAtual == "Index" ? "ativo" : "")">
                     <i class="fa-solid fa-users"></i>
                     <span>Usuários</span>
+                </a>
+
+                <a asp-controller="Usuario" asp-action="Cadastrar" aria-label="Cadastrar usuário"
+                   class="@(controllerAtual == "Usuario" && actionAtual == "Cadastrar" ? "ativo" : "")">
+                    <img src="~/imgs/Icone Cadastrar usuario.png" alt="">
+                    <span>Cadastrar usuário</span>
                 </a>
             }
 
