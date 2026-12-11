@@ -182,6 +182,7 @@
   .botao-busca { padding: 0 10px; }
   .barra-superior__direita { gap: 14px; }
 }
+<<<<<<< HEAD
 
 /* ===== Estado Expandido do Menu Lateral ===== */
 body.menu-expandido {
@@ -243,3 +244,5 @@ body.menu-expandido .barra-lateral__inicio {
     --lateral-largura: 56px;
   }
 }
+=======
+>>>>>>> feature-biblioteca
