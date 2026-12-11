@@ -260,3 +260,63 @@ body.menu-expandido .barra-lateral__inicio {
     --lateral-largura: 56px;
   }
 }
+/* ===== Barra lateral ===== */
+.barra-lateral {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--lateral-largura);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, #370888 0px, #370888 320px, #7420f0 650px);
+  background-attachment: fixed;
+  z-index: 20;
+}
+
+/* ===== Header (barra superior) ===== */
+.barra-superior {
+  position: fixed;
+  top: 0;
+  left: var(--lateral-largura);
+  right: 0;
+  height: var(--topo-altura);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 29px 0 36px;
+  background: linear-gradient(135deg, #370888 0px, #370888 320px, #7420f0 650px);
+  background-attachment: fixed;
+  box-shadow: 0 4px 14px rgba(10, 0, 40, .45);
+  z-index: 10;
+}
+/* Força o tamanho e alinhamento do ícone Usuários acima do Font Awesome */
+.barra-lateral .barra-lateral__navegacao a i.fa-solid {
+  font-size: 32px !important;
+  width: 45px !important;
+  text-align: center !important;
+  display: inline-block !important;
+}
+
+.barra-lateral .barra-lateral__navegacao a.ativo i.fa-solid {
+  color: #26A1D7 !important;
+}
+/* Garante largura fixa de 45px para todas as imagens do menu e alinha os textos */
+.barra-lateral__navegacao img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+}
+
+/* Compensa a borda transparente dos PNGs novos para ficarem do mesmo tamanho visual dos SVGs */
+.barra-lateral__navegacao img[src*="cadastrar musica"],
+.barra-lateral__navegacao img[src*="Cadastrar usuario"] {
+  transform: scale(1.35);
+}
+/* Aumenta o desenho e recorta 12% das bordas do PNG para esconder os pontinhos */
+.barra-lateral__navegacao img[src*="cadastrar musica"],
+.barra-lateral__navegacao img[src*="Cadastrar usuario"] {
+  transform: scale(1.35);
+  clip-path: inset(12% 12% 12% 12%);
+}

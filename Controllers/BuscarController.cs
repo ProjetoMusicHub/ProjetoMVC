@@ -37,38 +37,35 @@ public class BuscarController : Controller
             TermoBusca = termo?.Trim()
         };
 
-        // 1. Buscas recentes
-        if (idUsuario.HasValue)
+      // 1. Buscas recentes
+if (idUsuario.HasValue)
+{
+    var recentes = await _context.BuscaRecente
+        .AsNoTracking()
+        .Where(b => b.IdUsuario == idUsuario.Value)
+        .OrderByDescending(b => b.DataBusca)
+        .Take(5)
+        .Select(b => new
         {
-            var historico = await _context.Historico
-                .AsNoTracking()
-                .Where(h => h.IdUsuario == idUsuario.Value)
-                .OrderByDescending(h => h.DataReproducao)
-                .Select(h => new
-                {
-                    h.IdMusica,
-                    Titulo = h.IdMusicaNavigation.Titulo,
-                    Artista = h.IdMusicaNavigation.IdArtistaNavigation.Nome,
-                    FotoArtista = h.IdMusicaNavigation.IdArtistaNavigation.CaminhoFoto,
-                    FotoAlbum = h.IdMusicaNavigation.IdAlbumNavigation!.CaminhoFoto
-                })
-                .ToListAsync();
+            b.IdMusica,
+            Titulo = b.Musica!.Titulo,
+            Artista = b.Musica.IdArtistaNavigation.Nome,
+            FotoArtista = b.Musica.IdArtistaNavigation.CaminhoFoto,
+            FotoAlbum = b.Musica.IdAlbumNavigation!.CaminhoFoto
+        })
+        .ToListAsync();
 
-            viewModel.BuscasRecentes = historico
-                .GroupBy(h => h.IdMusica)
-                .Select(g => g.First())
-                .Take(5)
-                .Select(m => new ItemBuscaViewModel
-                {
-                    Id = m.IdMusica,
-                    Titulo = m.Titulo,
-                    Tipo = TipoItemBusca.Musica,
-                    Subtitulo = $"Música • {m.Artista}",
-                    CaminhoCapa = ResolverImagem(CapaPorTitulo(m.Titulo), m.FotoAlbum, m.FotoArtista)
-                })
-                .ToList();
-        }
-
+    viewModel.BuscasRecentes = recentes
+        .Select(m => new ItemBuscaViewModel
+        {
+            Id = m.IdMusica,
+            Titulo = m.Titulo,
+            Tipo = TipoItemBusca.Musica,
+            Subtitulo = $"Música • {m.Artista}",
+            CaminhoCapa = ResolverImagem(CapaPorTitulo(m.Titulo), m.FotoAlbum, m.FotoArtista)
+        })
+        .ToList();
+}
         // 2. Músicas mais pesquisadas no Brasil (Top 5)
         var topMusicas = await _context.Musica
             .AsNoTracking()
@@ -155,28 +152,31 @@ public class BuscarController : Controller
         return View(viewModel);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RegistrarHistorico(int idMusica, string? termo)
+   [HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> RegistrarHistorico(int idMusica, string? termo)
+{
+    var idUsuario = ObterIdUsuarioAtual();
+    if (idUsuario.HasValue && await _context.Musica.AnyAsync(m => m.IdMusica == idMusica))
     {
-        var idUsuario = ObterIdUsuarioAtual();
-        if (idUsuario.HasValue)
-        {
-            var existeMusica = await _context.Musica.AnyAsync(m => m.IdMusica == idMusica);
-            if (existeMusica)
-            {
-                _context.Historico.Add(new Historico
-                {
-                    IdUsuario = idUsuario.Value,
-                    IdMusica = idMusica,
-                    DataReproducao = DateTime.Now
-                });
-                await _context.SaveChangesAsync();
-            }
-        }
+        var existente = await _context.BuscaRecente
+            .FirstOrDefaultAsync(b => b.IdUsuario == idUsuario.Value && b.IdMusica == idMusica);
 
-        return RedirectToAction(nameof(Index), new { termo });
+        if (existente != null)
+            existente.DataBusca = DateTime.Now;
+        else
+            _context.BuscaRecente.Add(new BuscaRecente
+            {
+                IdUsuario = idUsuario.Value,
+                IdMusica = idMusica,
+                DataBusca = DateTime.Now
+            });
+
+        await _context.SaveChangesAsync();
     }
+
+    return RedirectToAction(nameof(Index), new { termo });
+}
 
     private int? ObterIdUsuarioAtual()
     {
@@ -216,4 +216,6 @@ public class BuscarController : Controller
 
         return $"imgs/Musica {semAcento}.svg";
     }
+
+   
 }
