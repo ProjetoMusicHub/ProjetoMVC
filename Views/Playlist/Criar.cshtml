@@ -1,0 +1,72 @@
+@model CriarPlaylistViewModel
+
+@{
+    ViewData["Title"] = "Criar playlist";
+    ViewData["BodyClass"] = "pagina-playlist";
+
+    var seletor = new SeletorMusicasViewModel
+    {
+        Musicas = Model.Musicas,
+        Selecionadas = Model.IdsMusicas.ToHashSet()
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
+}
+
+<main class="playlist-conteudo">
+
+    <h1 class="playlist-titulo">Criar playlist</h1>
+
+    <div asp-validation-summary="ModelOnly" class="aviso aviso--erro" role="alert"></div>
+
+    <form asp-controller="Playlist" asp-action="Criar" method="post" enctype="multipart/form-data" novalidate data-evitar-duplo-envio>
+
+        <div class="playlist-form">
+
+            <!-- CAPA -->
+            <div class="playlist-capa-bloco">
+                <div class="capa-quadrada capa-quadrada--form">
+                    <i class="fa-solid fa-music" id="capaIcone" aria-hidden="true"></i>
+                    <img id="capaPrevia" alt="Prévia da capa" hidden>
+                </div>
+
+                <label for="Capa" class="arquivo">Escolher capa</label>
+                <input asp-for="Capa" type="file" accept=".jpg,.jpeg,.png,.webp" class="arquivo-input">
+                <span id="capaNome" class="arquivo-nome"></span>
+                <span asp-validation-for="Capa" class="erro"></span>
+            </div>
+
+            <!-- NOME E MÚSICAS -->
+            <div class="playlist-campos">
+
+                <div class="grupo-campo">
+                    <label asp-for="Nome" class="rotulo-campo">Nome da playlist</label>
+                    <input asp-for="Nome" type="text" class="campo-texto" maxlength="120" autocomplete="off" autofocus>
+                    <span asp-validation-for="Nome" class="erro"></span>
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="buscaMusica" class="rotulo-campo">Adicionar músicas</label>
+                    <partial name="_SeletorMusicas" model="seletor" />
+                    <span asp-validation-for="IdsMusicas" class="erro"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- BOTÕES -->
+        <div class="botoes">
+            <button type="submit" class="botao-principal">Criar playlist</button>
+            <a asp-controller="Biblioteca" asp-action="Index" asp-route-aba="playlists" class="botao-cancelar">Cancelar</a>
+        </div>
+
+    </form>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/playlist.js" asp-append-version="true"></script>
+}

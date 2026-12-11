@@ -69,7 +69,7 @@ namespace ProjetoMVC.Controllers
                 Playlists = usuario.Ouvinte?.Playlist.Select(p => new PlaylistResumoViewModel
                 {
                     Id = p.IdPlaylist,
-                    Nome = p.Nome,
+                    Nome = string.IsNullOrWhiteSpace(p.Nome) ? $"Playlist #{p.IdPlaylist}" : p.Nome,
                     CapaUrl = p.CaminhoFoto
                 }).ToList() ?? new List<PlaylistResumoViewModel>()
             };
