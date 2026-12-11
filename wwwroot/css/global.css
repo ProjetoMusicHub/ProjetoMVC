@@ -182,3 +182,67 @@
   .botao-busca { padding: 0 10px; }
   .barra-superior__direita { gap: 14px; }
 }
+<<<<<<< HEAD
+
+/* ===== Estado Expandido do Menu Lateral ===== */
+body.menu-expandido {
+  --lateral-largura: 240px;
+}
+
+.barra-lateral,
+.barra-superior {
+  transition: width 0.25s ease, left 0.25s ease;
+}
+
+.barra-lateral__alternar i {
+  transition: transform 0.25s ease;
+}
+
+body.menu-expandido .barra-lateral__alternar i {
+  transform: rotate(180deg);
+}
+
+.barra-lateral__navegacao a span,
+.barra-lateral__inicio span {
+  display: none;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+body.menu-expandido .barra-lateral {
+  align-items: flex-start;
+  padding: 0 20px;
+}
+
+body.menu-expandido .barra-lateral__navegacao {
+  align-items: flex-start;
+  width: 100%;
+}
+
+body.menu-expandido .barra-lateral__navegacao a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+body.menu-expandido .barra-lateral__navegacao a span,
+body.menu-expandido .barra-lateral__inicio span {
+  display: inline;
+}
+
+body.menu-expandido .barra-lateral__inicio {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  body.menu-expandido {
+    --lateral-largura: 56px;
+  }
+}
+=======
+>>>>>>> feature-biblioteca
