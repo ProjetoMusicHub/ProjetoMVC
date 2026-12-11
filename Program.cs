@@ -26,8 +26,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// Registra o serviço responsavel pela geração e validação de hash de senhas
-builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
 
 var app = builder.Build();
 

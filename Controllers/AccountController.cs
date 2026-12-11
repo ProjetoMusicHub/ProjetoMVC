@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
 using ProjetoMVC.Models;
+using ProjetoMVC.ViewModels;
 
 
 namespace ProjetoMVC.Controllers;
