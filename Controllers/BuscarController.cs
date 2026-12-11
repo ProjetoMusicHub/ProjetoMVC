@@ -43,7 +43,7 @@ public class BuscarController : Controller
             var historico = await _context.Historico
                 .AsNoTracking()
                 .Where(h => h.IdUsuario == idUsuario.Value)
-                .OrderByDescending(h => h.DataReproducao)
+                    .OrderByDescending(h => h.DataReproducao)
                 .Select(h => new
                 {
                     h.IdMusica,

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetoMVC.Data;
-using ProjetoMVC.ViewModels;
 using ProjetoMVC.Models;
 using ProjetoMVC.ViewModels;
 
