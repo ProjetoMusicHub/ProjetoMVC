@@ -1,0 +1,90 @@
+@model BibliotecaViewModel
+
+@{
+    ViewData["Title"] = "Sua Biblioteca";
+    ViewData["BodyClass"] = "pagina-biblioteca";
+
+    bool abaPlaylists = Model.AbaAtiva == BibliotecaViewModel.AbaPlaylists;
+    bool abaPodcasts = Model.AbaAtiva == BibliotecaViewModel.AbaPodcasts;
+    bool abaArtistas = Model.AbaAtiva == BibliotecaViewModel.AbaArtistas;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/biblioteca.css">
+}
+
+<partial name="_Global" />
+
+<main class="conteudo">
+
+    <h1 class="conteudo__titulo">Sua Biblioteca</h1>
+
+    <section class="biblioteca">
+
+        <!-- ABAS -->
+        <nav class="abas">
+            <a class="aba" asp-action="Index" asp-route-aba="playlists"
+               aria-current="@(abaPlaylists ? "page" : null)">Playlists</a>
+
+            <a class="aba" asp-action="Index" asp-route-aba="podcasts"
+               aria-current="@(abaPodcasts ? "page" : null)">Podcasts</a>
+
+            <a class="aba" asp-action="Index" asp-route-aba="artistas"
+               aria-current="@(abaArtistas ? "page" : null)">Artistas</a>
+        </nav>
+
+        <!-- LISTA -->
+        <div class="lista @(abaPodcasts ? "lista--coluna" : "")">
+
+            @if (abaPodcasts)
+            {
+                <button class="item" type="button">
+                    <div class="capa capa--quadrada">
+                        <img src="~/imgs/iconPodcastsCurtidos.svg" alt="">
+                    </div>
+                    <span class="item__nome">Podcasts Curtidos</span>
+                </button>
+
+                <button class="item" type="button">
+                    <div class="capa capa--quadrada">
+                        <img src="~/imgs/addPodcast.svg" alt="">
+                    </div>
+                    <span class="item__nome">Adicionar Podcast</span>
+                </button>
+            }
+            else
+            {
+                if (!Model.Itens.Any())
+                {
+                    <p class="lista__vazio">
+                        @(abaPlaylists ? "Você ainda não tem playlists." : "Você ainda não segue nenhum artista.")
+                    </p>
+                }
+
+                
+                @foreach (ItemBibliotecaViewModel item in Model.Itens)
+                {
+                    <a class="item" href="@item.Link">
+
+                        @if (!string.IsNullOrWhiteSpace(item.CaminhoImagem))
+                        {
+                            <div class="capa">
+                                <img src="@Url.Content(item.CaminhoImagem)" alt="">
+                            </div>
+                        }
+                        else
+                        {
+                            @* Sem foto: círculo colorido com as iniciais *@
+                            <div class="capa capa--cor-@item.Cor">@item.Iniciais</div>
+                        }
+
+                        <span class="item__nome">@item.Nome</span>
+                    </a>
+                }
+            }
+
+        </div>
+
+    </section>
+
+</main>

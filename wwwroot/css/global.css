@@ -81,18 +81,12 @@
 
 .barra-lateral__navegacao img { height: 45px; }
 
-.barra-lateral__navegacao i { font-size: 38px; }
-
 .barra-lateral__navegacao a { opacity: .95; }
 
 /* Página atual: ícone pintado de #26A1D7 (filter, porque o SVG vem de <img>).
    Fora da página atual o ícone fica branco, como o SVG original. */
 .barra-lateral__navegacao a.ativo img {
   filter: brightness(0) saturate(100%) invert(25%) sepia(89%) saturate(265%) hue-rotate(153deg) brightness(177%) contrast(154%);
-}
-
-.barra-lateral__navegacao a.ativo i {
-  color: #26A1D7;
 }
 
 .barra-lateral__inicio {
@@ -180,7 +174,6 @@
 
   .barra-lateral__navegacao { margin-top: 130px; gap: 34px; }
   .barra-lateral__navegacao img { height: 32px; }
-  .barra-lateral__navegacao i { font-size: 28px; }
   .barra-lateral__alternar { display: none; }
 
   .barra-superior { padding: 0 12px; }
@@ -188,9 +181,8 @@
   .link-biblioteca span, .botao-busca span, .divisor { display: none; }
   .botao-busca { padding: 0 10px; }
   .barra-superior__direita { gap: 14px; }
-<<<<<<< HEAD
-=======
 }
+<<<<<<< HEAD
 
 /* ===== Estado Expandido do Menu Lateral ===== */
 body.menu-expandido {
@@ -251,5 +243,6 @@ body.menu-expandido .barra-lateral__inicio {
   body.menu-expandido {
     --lateral-largura: 56px;
   }
->>>>>>> b6d66a924c8437ba0aa7c8f6b84db63bb44a69de
 }
+=======
+>>>>>>> feature-biblioteca
