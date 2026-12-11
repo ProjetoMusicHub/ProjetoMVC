@@ -60,6 +60,16 @@
                         @(abaPlaylists ? "Você ainda não tem playlists." : "Você ainda não segue nenhum artista.")
                     </p>
                 }
+                @if (abaPlaylists)
+                {
+                    @* TODO: trocar href="#" pela página de criar playlist, ex.: asp-controller="Playlist" asp-action="Criar" *@
+                    <a class="item" href="#">
+                        <div class="capa capa--quadrada">
+                            <img src="~/imgs/addPodcast.svg" alt="">
+                        </div>
+                        <span class="item__nome">Adicionar Playlist</span>
+                    </a>
+                }
 
                 
                 @foreach (ItemBibliotecaViewModel item in Model.Itens)
