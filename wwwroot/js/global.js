@@ -10,10 +10,13 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAlternar.setAttribute('aria-label', expandido ? 'Recolher menu' : 'Expandir menu');
     };
 
-    // Restaura o estado salvo ao carregar a página
+    // Sincroniza os atributos aria sem disparar animação
     aplicarEstado(localStorage.getItem(STORAGE_KEY) === 'true');
 
     btnAlternar.addEventListener('click', () => {
+        // Liga a animação somente no momento do clique
+        document.body.classList.add('animar-menu');
+
         const novoEstado = !document.body.classList.contains('menu-expandido');
         aplicarEstado(novoEstado);
         localStorage.setItem(STORAGE_KEY, String(novoEstado));

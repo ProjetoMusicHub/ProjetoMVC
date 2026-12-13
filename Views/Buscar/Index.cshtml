@@ -1,21 +1,11 @@
 @model ProjetoMVC.Models.BuscarViewModel
 @{
     Layout = "_Layout";
+    ViewData["Title"] = "Buscar";
 }
-<!DOCTYPE html>
-<html lang="pt-BR">
 
-
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MusicHub - Buscar</title>
-  <link rel="stylesheet" href="~/css/buscar.css">
-  <link rel="stylesheet" href="~/css/global.css">
-
-  <link rel="shortcut icon" href="~/imgs/Logo MusicHub reduzida.svg" type="image/x-icon">
-
+@section Styles {
+  <link rel="stylesheet" href="~/css/buscar.css" asp-append-version="true">
   <style>
     /* Botão do resultado de música sem aparência de botão */
     .form-item-busca { width: 100%; margin: 0; }
@@ -34,110 +24,103 @@
       cursor: pointer;
     }
   </style>
-</head>
+}
 
-<body>
-  <div class="tela">
+<div class="tela">
+  <main class="conteudo">
+    <form asp-controller="Buscar" asp-action="Index" method="get" class="barra-pesquisa" id="formBusca">
+      <label class="campo-busca">
+        <button type="submit" class="botao-busca2"><img src="~/imgs/Busca.svg" alt="Buscar"></button>
+        <input type="search"
+               name="termo"
+               value="@Model.TermoBusca"
+               placeholder="O que você quer ouvir?"
+               autocomplete="off">
+      </label>
+      <a asp-controller="Buscar" asp-action="Index" class="botao-cancelar">Cancelar</a>
+    </form>
 
-    <main class="conteudo">
-      <form asp-controller="Buscar" asp-action="Index" method="get" class="barra-pesquisa" id="formBusca">
-        <label class="campo-busca">
-          <button type="submit" class="botao-busca2"><img src="~/imgs/Busca.svg" alt="Buscar"></button>
-          <input type="search"
-                 name="termo"
-                 value="@Model.TermoBusca"
-                 placeholder="O que você quer ouvir?"
-                 autocomplete="off">
-        </label>
-        <a asp-controller="Buscar" asp-action="Index" class="botao-cancelar">Cancelar</a>
-      </form>
+    <section class="painel">
+      @if (Model.EstaBuscando)
+      {
+        <h1 class="titulo-secao">Resultados para "@Model.TermoBusca"</h1>
 
-      <section class="painel">
-        @if (Model.EstaBuscando)
+        @if (Model.ResultadosBusca.Count == 0)
         {
-          <h1 class="titulo-secao">Resultados para "@Model.TermoBusca"</h1>
-
-          @if (Model.ResultadosBusca.Count == 0)
-          {
-            <p>Nenhum resultado encontrado.</p>
-          }
-          else
-          {
-            <ul class="lista-buscas">
-              @foreach (var item in Model.ResultadosBusca)
-              {
-                <li class="item-busca">
-                  @if (item.Tipo == TipoItemBusca.Musica)
-                  {
-                    <form asp-controller="Buscar" asp-action="RegistrarHistorico" method="post" class="form-item-busca">
-                      <input type="hidden" name="idMusica" value="@item.Id" />
-                      <input type="hidden" name="termo" value="@Model.TermoBusca" />
-                      <button type="submit" class="botao-item-busca">
-                        <div class="capa">
-                          <img src="@item.CaminhoCapa" alt="@item.Titulo">
-                        </div>
-                        <div class="item-busca-texto">
-                          <h3>@item.Titulo</h3>
-                          <p>@item.Subtitulo</p>
-                        </div>
-                      </button>
-                    </form>
-                  }
-                  else
-                  {
-                    <div class="capa">
-                      <img src="@item.CaminhoCapa" alt="@item.Titulo">
-                    </div>
-                    <div class="item-busca-texto">
-                      <h3>@item.Titulo</h3>
-                      <p>@item.Subtitulo</p>
-                    </div>
-                  }
-                </li>
-              }
-            </ul>
-          }
+          <p>Nenhum resultado encontrado.</p>
         }
         else
         {
-          <h1 class="titulo-secao">Buscas recentes</h1>
-
           <ul class="lista-buscas">
-            @foreach (var item in Model.BuscasRecentes)
+            @foreach (var item in Model.ResultadosBusca)
             {
               <li class="item-busca">
-                <div class="capa">
-                  <img src="@item.CaminhoCapa" alt="@item.Titulo">
-                </div>
-                <div class="item-busca-texto">
-                  <h3>@item.Titulo</h3>
-                  <p>@item.Subtitulo</p>
-                </div>
+                @if (item.Tipo == TipoItemBusca.Musica)
+                {
+                  <form asp-controller="Buscar" asp-action="RegistrarHistorico" method="post" class="form-item-busca">
+                    <input type="hidden" name="idMusica" value="@item.Id" />
+                    <input type="hidden" name="termo" value="@Model.TermoBusca" />
+                    <button type="submit" class="botao-item-busca">
+                      <div class="capa">
+                        <img src="@item.CaminhoCapa" alt="@item.Titulo">
+                      </div>
+                      <div class="item-busca-texto">
+                        <h3>@item.Titulo</h3>
+                        <p>@item.Subtitulo</p>
+                      </div>
+                    </button>
+                  </form>
+                }
+                else
+                {
+                  <div class="capa">
+                    <img src="@item.CaminhoCapa" alt="@item.Titulo">
+                  </div>
+                  <div class="item-busca-texto">
+                    <h3>@item.Titulo</h3>
+                    <p>@item.Subtitulo</p>
+                  </div>
+                }
               </li>
             }
           </ul>
-
-          <h1 class="titulo-secao2">Músicas mais pesquisadas no Brasil</h1>
-
-          <ol class="lista-ranking">
-            @foreach (var item in Model.MaisPesquisadasBrasil)
-            {
-              <li class="rank-musicas">
-                <span class="posicao">@item.PosicaoRanking</span>
-                <div class="capa capa-ranking capa-@item.PosicaoRanking">
-                  <img src="@item.CaminhoCapa" alt="@item.Titulo">
-                </div>
-                <strong>@item.Titulo</strong>
-                <small>@item.Subtitulo</small>
-              </li>
-            }
-          </ol>
         }
-      </section>
-    </main>
+      }
+      else
+      {
+        <h1 class="titulo-secao">Buscas recentes</h1>
 
-  </div>
-  <script src="~/js/global.js"></script>
-</body>
+        <ul class="lista-buscas">
+          @foreach (var item in Model.BuscasRecentes)
+          {
+            <li class="item-busca">
+              <div class="capa">
+                <img src="@item.CaminhoCapa" alt="@item.Titulo">
+              </div>
+              <div class="item-busca-texto">
+                <h3>@item.Titulo</h3>
+                <p>@item.Subtitulo</p>
+              </div>
+            </li>
+          }
+        </ul>
 
-</html>
+        <h1 class="titulo-secao2">Músicas mais pesquisadas no Brasil</h1>
+
+        <ol class="lista-ranking">
+          @foreach (var item in Model.MaisPesquisadasBrasil)
+          {
+            <li class="rank-musicas">
+              <span class="posicao">@item.PosicaoRanking</span>
+              <div class="capa capa-ranking capa-@item.PosicaoRanking">
+                <img src="@item.CaminhoCapa" alt="@item.Titulo">
+              </div>
+              <strong>@item.Titulo</strong>
+              <small>@item.Subtitulo</small>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </main>
+</div>

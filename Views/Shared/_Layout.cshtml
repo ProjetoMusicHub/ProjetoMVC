@@ -42,6 +42,14 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
+    <script>
+        if (localStorage.getItem('musichub_menu_expandido') === 'true') {
+            document.body.classList.add('menu-expandido');
+        }
+    </script>
+
+
+
 
     <!-- BARRA LATERAL -->
     <aside class="barra-lateral" id="barraLateral">
