@@ -54,7 +54,8 @@
     <!-- BARRA LATERAL -->
     <aside class="barra-lateral" id="barraLateral">
 
-        <button class="barra-lateral__alternar" id="btnAlternarMenu" type="button" aria-label="Expandir menu" aria-expanded="false">
+        <button class="barra-lateral__alternar" id="btnAlternarMenu" type="button" aria-label="Expandir menu"
+                aria-expanded="false">
             <i class="fa-solid fa-chevron-right"></i>
         </button>
 
@@ -102,8 +103,7 @@
         </nav>
 
         <a asp-controller="Home" asp-action="Index"
-           class="barra-lateral__inicio @(controllerAtual == "Home" ? "ativo" : "")"
-           aria-label="Início">
+           class="barra-lateral__inicio @(controllerAtual == "Home" ? "ativo" : "")" aria-label="Início">
             <i class="fa-solid fa-house"></i>
             <span>Início</span>
         </a>
@@ -119,11 +119,14 @@
 
         <div class="barra-superior__direita">
 
-            <a asp-controller="Buscar" asp-action="Index" class="botao-busca">
-                <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
-            </a>
+            @if (!string.Equals(controllerAtual, "Buscar", StringComparison.OrdinalIgnoreCase))
+            {
+                <a asp-controller="Buscar" asp-action="Index" class="botao-busca">
+                    <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
+                </a>
 
-            <span class="divisor"></span>
+                <span class="divisor"></span>
+            }
 
             <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
                 <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
@@ -148,12 +151,68 @@
             }
 
         </div>
+
     </header>
 
     @RenderBody()
 
     <script src="~/js/global.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <!-- PLAYER FIXO INFERIOR -->
+    <div id="musichub-player" class="musichub-player" hidden>
+        <audio id="musichub-audio" preload="metadata"></audio>
+
+        <!-- Esquerda: Capa + Info -->
+        <div class="player-esquerda">
+            <img id="player-capa" src="~/imgs/Logo MusicHub reduzida.svg" alt="Capa" class="player-capa" />
+            <div class="player-info">
+                <span id="player-titulo" class="player-titulo">TÍTULO DA MÚSICA</span>
+                <span id="player-artista" class="player-artista">ARTISTA</span>
+            </div>
+        </div>
+
+        <!-- Centro: Controles (-10s, Play/Pause, +10s) + Progresso -->
+        <div class="player-centro">
+            <div class="player-botoes">
+                <button type="button" id="btn-voltar-10" class="player-btn-sec" title="Voltar 10 segundos">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="sec-label">10</span>
+                </button>
+
+                <button type="button" id="btn-play-pause" class="player-btn-play" title="Tocar / Pausar">
+                    <i id="icone-play-pause" class="fa-solid fa-pause"></i>
+                </button>
+
+                <button type="button" id="btn-avancar-10" class="player-btn-sec" title="Avançar 10 segundos">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="sec-label">10</span>
+                </button>
+            </div>
+
+            <div class="player-progresso-wrapper">
+                <span id="player-tempo-atual" class="player-tempo">0:00</span>
+                <input type="range" id="player-barra-progresso" class="player-range" min="0" max="100" value="0"
+                       step="0.1" />
+                <span id="player-tempo-total" class="player-tempo">0:00</span>
+            </div>
+        </div>
+
+        <!-- Direita: Volume + Fechar (X) -->
+        <div class="player-direita">
+            <button type="button" id="btn-mute" class="player-btn-icon" title="Silenciar / Ativar som">
+                <i id="icone-volume" class="fa-solid fa-volume-high"></i>
+            </button>
+            <input type="range" id="player-volume" class="player-range player-range--vol" min="0" max="1" step="0.01"
+                   value="1" />
+
+            <button type="button" id="btn-fechar-player" class="player-btn-fechar" title="Fechar player">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    
+
 </body>
 
 </html>

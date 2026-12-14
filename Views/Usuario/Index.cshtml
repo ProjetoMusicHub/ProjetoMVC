@@ -1,7 +1,12 @@
+@using System.Security.Claims
 @model IEnumerable<ProjetoMVC.Models.Usuario>
 
 @{
     ViewData["Title"] = "Listagem de Usuários";
+    var idLogadoStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    int.TryParse(idLogadoStr, out int idUsuarioLogado);
+
+
     var usuariosComInicial = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "Maria Silva",
@@ -31,18 +36,11 @@
         <div class="musichub-busca-wrapper">
             <div class="musichub-busca-box">
                 <i class="fa-solid fa-magnifying-glass musichub-busca-icone" aria-hidden="true"></i>
-                <input type="text"
-                       id="pesquisaUsuario"
-                       class="musichub-busca-input"
-                       placeholder="Pesquisar usuário pelo nome..."
-                       autocomplete="off"
+                <input type="text" id="pesquisaUsuario" class="musichub-busca-input"
+                       placeholder="Pesquisar usuário pelo nome..." autocomplete="off"
                        aria-label="Pesquisar usuário pelo nome" />
-                <button type="button"
-                        id="limparPesquisaUsuario"
-                        class="musichub-busca-limpar"
-                        title="Limpar pesquisa"
-                        aria-label="Limpar pesquisa"
-                        style="display: none;">
+                <button type="button" id="limparPesquisaUsuario" class="musichub-busca-limpar" title="Limpar pesquisa"
+                        aria-label="Limpar pesquisa" style="display: none;">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </div>
@@ -96,7 +94,8 @@
                                 ? Url.Content($"~/imgs/{nomeArquivo}")
                                 : fallbackSvg;
 
-                            var ehAdminPrincipal = string.Equals(usuario.Email, "admin@musichub.com", StringComparison.OrdinalIgnoreCase);
+                            var ehAdminPrincipal = string.Equals(usuario.Email, "admin@musichub.com",
+                    StringComparison.OrdinalIgnoreCase);
 
                             <tr class="linha-usuario">
                                 <td class="col-nome">
@@ -107,10 +106,7 @@
                                         }
                                         else
                                         {
-                                            <img src="@fotoPrimaria"
-                                                 alt=""
-                                                 class="usuario-avatar"
-                                                 data-alt-src="@fotoAlternativa"
+                                            <img src="@fotoPrimaria" alt="" class="usuario-avatar" data-alt-src="@fotoAlternativa"
                                                  data-fallback-src="@fallbackSvg"
                                                  onerror="if (this.dataset.altSrc && this.src !== window.location.origin + this.dataset.altSrc) { this.src = this.dataset.altSrc; } else { this.onerror = null; this.src = this.dataset.fallbackSrc; }" />
                                         }
@@ -121,12 +117,24 @@
                                 <td class="col-data">@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
                                 <td class="col-acoes">
                                     <div class="acoes-wrapper">
-                                        <a asp-action="Editar" asp-route-id="@usuario.IdUsuario"
-                                           class="btn-acao btn-editar" title="Editar">
+                                        <a asp-action="Editar" asp-route-id="@usuario.IdUsuario" class="btn-acao btn-editar"
+                                           title="Editar">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </a>
 
-                                        @if (!ehAdminPrincipal)
+                                        @{
+                                            var ehPropriaConta = usuario.IdUsuario == idUsuarioLogado;
+                                            var bloquearExclusao = ehAdminPrincipal || ehPropriaConta;
+                                        }
+
+                                        @if (bloquearExclusao)
+                                        {
+                                            <button type="button" class="btn-acao btn-excluir btn-desabilitado" disabled
+                                                    title="@(ehAdminPrincipal ? "O administrador principal não pode ser excluído" : "Você não pode excluir sua própria conta")">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        }
+                                        else
                                         {
                                             <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post"
                                                   onsubmit="return confirm('Deseja realmente excluir este usuário?');">
@@ -137,6 +145,7 @@
                                         }
                                     </div>
                                 </td>
+
                             </tr>
                         }
 

@@ -28,6 +28,8 @@
                                  : "")">
                             <button type="button" class="card-musica__play"
                                     data-audio="@(string.IsNullOrEmpty(musica.AudioUrl) ? "" : Url.Content(musica.AudioUrl))"
+                                    data-titulo="@musica.Titulo" data-artista="@musica.Artista"
+                                    data-capa="@(string.IsNullOrEmpty(musica.CapaUrl) ? "" : Url.Content(musica.CapaUrl))"
                                     aria-label="Tocar @musica.Titulo" @(string.IsNullOrEmpty(musica.AudioUrl) ? "disabled" : "")>
                                 <i class="fa-solid fa-play"></i>
                             </button>
@@ -35,6 +37,7 @@
                         <span class="card-musica__titulo">@musica.Titulo</span>
                         <span class="card-musica__artista">@musica.Artista</span>
                     </li>
+
                 }
             </ul>
         }

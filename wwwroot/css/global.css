@@ -258,9 +258,11 @@ body.menu-expandido .barra-lateral__alternar i {
 
 /* ===== Transições ativadas APENAS ao clicar no botão ===== */
 body.animar-menu .barra-lateral,
-body.animar-menu .barra-superior {
+body.animar-menu .barra-superior,
+body.animar-menu .musichub-player {
   transition: width 0.25s ease, left 0.25s ease;
 }
+
 
 body.animar-menu .barra-lateral__navegacao a span,
 body.animar-menu .barra-lateral__inicio span {
@@ -351,4 +353,231 @@ body.animar-menu .barra-lateral__alternar i {
   .barra-superior__direita {
     gap: 14px;
   }
+}
+
+.musichub-player {
+    position: fixed;
+    bottom: 0;
+    left: var(--lateral-largura);
+    right: 0;
+    height: 84px;
+    /* Degradê base com uma faixa sutilmente mais clara no meio para fazer a onda */
+    background: linear-gradient(
+        110deg,
+        #4b0fb5 0%,
+        #5b18d1 30%,
+        #7632f5 50%,
+        #5b18d1 70%,
+        #3c0899 100%
+    );
+    background-size: 220% 100%;
+    background-position: 0% 50%;
+    animation: ondaPlayer 6s ease-in-out infinite;
+    animation-play-state: paused; /* Começa parada */
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px 0 0;
+    z-index: 15;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* Enquanto a música estiver tocando, a onda corre suavemente */
+.musichub-player.tocando {
+    animation-play-state: running;
+}
+
+@keyframes ondaPlayer {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+
+.player-capa {
+    width: 84px;
+    height: 84px;
+    border-radius: 0;
+    object-fit: cover;
+    object-position: top center;
+    flex-shrink: 0;
+    display: block;
+}
+
+
+.musichub-player[hidden] {
+    display: none !important;
+}
+
+/* Esquerda */
+.player-esquerda {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 240px;
+    max-width: 30%;
+}
+
+
+.player-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.player-titulo {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-artista {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Centro */
+.player-centro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    max-width: 520px;
+    gap: 6px;
+}
+
+.player-botoes {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.player-btn-play {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: #fff;
+    color: #4b0fb5;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.player-btn-play:hover {
+    transform: scale(1.08);
+}
+
+.player-btn-sec {
+    position: relative;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.35rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    transition: opacity 0.15s ease;
+}
+
+.player-btn-sec:hover {
+    opacity: 0.8;
+}
+
+.player-btn-sec .sec-label {
+    position: absolute;
+    font-size: 0.52rem;
+    font-weight: 800;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.player-progresso-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.player-tempo {
+    font-size: 0.78rem;
+    min-width: 34px;
+    text-align: center;
+    opacity: 0.9;
+}
+
+/* Barras Range (Progresso e Volume) */
+.player-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+}
+
+.player-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+}
+
+.player-range--vol {
+    width: 95px;
+}
+
+/* Direita */
+.player-direita {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+    justify-content: flex-end;
+}
+
+.player-btn-icon,
+.player-btn-fechar {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+    padding: 6px;
+    transition: opacity 0.15s ease;
+}
+
+.player-btn-fechar {
+    margin-left: 10px;
+    font-size: 1.3rem;
+}
+
+.player-btn-icon:hover,
+.player-btn-fechar:hover {
+    opacity: 0.75;
 }

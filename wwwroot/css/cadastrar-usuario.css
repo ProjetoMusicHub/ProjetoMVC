@@ -274,3 +274,17 @@ body {
     padding-right: 16px;
   }
 }
+.circulo-upload {
+    position: relative;
+    overflow: hidden;
+}
+
+#preview-imagem {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    z-index: 2;
+}

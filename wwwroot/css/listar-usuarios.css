@@ -295,3 +295,9 @@ body {
 .btn-salvar   { background: #7c3aed; }
 .btn-cancelar { background: rgba(255,255,255,.12); }
 .editar-usuario__erro { color: #ff6b6b; }
+
+.btn-acao:disabled,
+.btn-desabilitado {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

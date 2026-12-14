@@ -117,6 +117,7 @@
 
 @section Scripts {
     <script>
+        // 1. Campos dinâmicos por tipo de usuário
         const selectTipo = document.getElementById('tipo-usuario');
         const camposDinamicos = document.querySelectorAll('.campo-dinamico');
 
@@ -134,7 +135,29 @@
         }
 
         selectTipo.addEventListener('change', atualizarCampos);
-        // Mantém os campos abertos caso o formulário retorne com erro de validação do servidor
         document.addEventListener('DOMContentLoaded', atualizarCampos);
+
+        // 2. Pré-visualização da imagem selecionada
+        const inputFoto = document.getElementById('input-foto');
+        const previewImagem = document.getElementById('preview-imagem');
+        const previewContainer = document.getElementById('preview-container');
+
+        if (inputFoto && previewImagem) {
+            inputFoto.addEventListener('change', function () {
+                const arquivo = this.files && this.files[0];
+                if (!arquivo) return;
+
+                const leitor = new FileReader();
+                leitor.onload = function (e) {
+                    previewImagem.src = e.target.result;
+                    previewImagem.hidden = false;
+                    previewImagem.style.display = 'block';
+                    if (previewContainer) {
+                        previewContainer.classList.add('com-foto');
+                    }
+                };
+                leitor.readAsDataURL(arquivo);
+            });
+        }
     </script>
 }
