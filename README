@@ -1,0 +1,124 @@
+# MusicHub
+
+Aplicação web de streaming de música feita com ASP.NET Core MVC: login, biblioteca, playlists, músicas favoritas, busca e cadastro de músicas e usuários.
+
+## Funcionalidades
+
+- **Login** por e-mail e senha, com autenticação por cookie e senhas armazenadas com hash.
+- **Início** com as músicas mais escutadas (lista fixa no código, por enquanto).
+- **Busca** com histórico de buscas recentes e as músicas mais pesquisadas.
+- **Biblioteca** com os artistas seguidos, as playlists e uma aba de podcasts.
+- **Playlists**: criar com capa, adicionar e remover músicas.
+- **Favoritas**, com ordenação por título ou álbum.
+- **Perfil** do usuário.
+- **Cadastro de músicas** com áudio, capa, letra e um ou mais artistas.
+- **Gestão de usuários** (somente administrador): cadastrar, listar, editar e excluir.
+
+## Tecnologias
+
+- .NET 10 / ASP.NET Core MVC (Razor)
+- Entity Framework Core 10 com SQL Server
+- DotNetEnv para variáveis de ambiente
+- HTML, CSS e JavaScript, com Font Awesome
+
+## Como rodar
+
+### Pré-requisitos
+
+- [SDK do .NET 10](https://dotnet.microsoft.com/download)
+- SQL Server (LocalDB, Express ou completo)
+- O banco de dados do MusicHub já criado. O repositório **não inclui** o script SQL nem migrations.
+
+### Configuração
+
+Crie um arquivo `.env` na pasta do projeto (onde está o `ProjetoMVC.csproj`) com a variável `ConexaoPadrao`.
+
+Autenticação do Windows:
+
+```env
+ConexaoPadrao="Server=SEU_SERVIDOR;Database=SEU_BANCO;Trusted_Connection=True;TrustServerCertificate=True"
+```
+
+Autenticação do SQL Server:
+
+```env
+ConexaoPadrao="Server=SEU_SERVIDOR;Database=SEU_BANCO;User Id=SEU_USUARIO;Password=SUA_SENHA;TrustServerCertificate=True"
+```
+
+Sem essa variável (e sem `ConnectionStrings:DefaultConnection` na configuração), a aplicação usa o banco `MusicHubTarde` no LocalDB.
+
+### Execução
+
+```bash
+dotnet restore
+dotnet run --launch-profile https
+```
+
+Acesse `https://localhost:7022`. Se o navegador recusar o certificado, rode `dotnet dev-certs https --trust`.
+
+### Primeiro administrador
+
+Só um administrador cadastra usuários. Em um banco vazio, crie o primeiro direto no SQL Server:
+
+```sql
+INSERT INTO Usuario (Nome, Email, Senha)
+VALUES ('Administrador', 'admin@musichub.com', 'troque-esta-senha');
+
+INSERT INTO Administrador (IdAdmin, NIF, NivelAcesso)
+VALUES (SCOPE_IDENTITY(), '000000', 'Padrao');
+```
+
+A senha é convertida para hash no primeiro login. O e-mail `admin@musichub.com` identifica o administrador principal, que não pode ser excluído nem mudar de tipo ou e-mail.
+
+## Rotas principais
+
+| Rota | Tela | Acesso |
+|---|---|---|
+| `/` ou `/login` | Login | Público |
+| `/Home` | Início | Logado |
+| `/Buscar` | Busca | Público |
+| `/Biblioteca` | Biblioteca | Logado |
+| `/Playlist/Criar` | Nova playlist | Público |
+| `/Favoritas` | Músicas favoritas | Público |
+| `/Perfil` | Perfil | Logado |
+| `/CadastrarMusica` | Cadastro de música | Público |
+| `/Usuario` | Gestão de usuários | Administrador |
+
+"Público" indica que o controller ainda não exige login.
+
+## Estrutura
+
+```
+ProjetoMVC/
+├── Controllers/   # Rotas e regras de cada tela
+├── Data/          # AppDbContext (mapeamento do banco)
+├── Models/        # Entidades
+├── ViewModels/    # Dados trocados com as telas
+├── Views/         # Páginas Razor
+├── wwwroot/       # CSS, JS, imagens, áudios e uploads
+└── Program.cs     # Configuração da aplicação
+```
+
+## Cadastro de músicas
+
+- Áudio: MP3, WAV, OGG ou M4A, até 30 MB.
+- Capa (opcional): JPG, PNG ou WEBP, até 5 MB.
+- Os artistas precisam estar cadastrados antes; separe vários nomes por vírgula.
+- Cada música é registrada como um álbum de faixa única.
+
+## Pendências conhecidas
+
+- A tela inicial ainda não consulta o banco.
+- Algumas telas não exigem login.
+- O código de playlists ainda tem um usuário temporário para desenvolvimento.
+- Não há script de criação do banco no repositório.
+
+## Equipe
+
+- Carol Ferrarese
+- Felipe Silva de Oliveira
+- Leonardo Ferrarese Correa
+- Luiz Gustavo dos Santos e Souza
+- Luís Otávio Coelho Ferreira
+- Murilo de Sousa Ferreira
+- Thiago Leite Itoo
