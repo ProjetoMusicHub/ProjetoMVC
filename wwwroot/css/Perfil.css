@@ -19,6 +19,7 @@
     align-items: center;
     gap: 24px;
     margin-bottom: 32px;
+    margin-top: 100px;
 }
 
 .avatar--grande {
@@ -114,6 +115,10 @@
     text-decoration: none;
     color: #fff;
     text-align: center;
+}
+
+.playlists > p {
+    color: #fff;
 }
 
 .playlist__capa {

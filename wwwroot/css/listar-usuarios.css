@@ -35,9 +35,76 @@ body {
     font-size: 2rem;
     font-weight: 700;
     letter-spacing: 1px;
-    margin: 0 0 42px 0;
+    margin: 0 0 24px 0;
     color: #ffffff;
     text-transform: uppercase;
+}
+
+/* Barra de pesquisa */
+.musichub-busca-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 34px;
+}
+
+.musichub-busca-box {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+}
+
+.musichub-busca-icone {
+    position: absolute;
+    left: 16px;
+    color: #c4b0f7;
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.musichub-busca-input {
+    width: 100%;
+    padding: 11px 40px 11px 42px;
+    border-radius: 999px;
+    border: 1px solid rgba(168, 125, 255, 0.35);
+    background: rgba(13, 2, 30, 0.72);
+    color: #ffffff;
+    font-family: "Zilla Slab", 'Segoe UI', Georgia, serif;
+    font-size: 1.05rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.musichub-busca-input::placeholder {
+    color: #b7a4e6;
+}
+
+.musichub-busca-input:focus {
+    border-color: #9b6bff;
+    background: rgba(18, 3, 40, 0.9);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28);
+}
+
+.musichub-busca-limpar {
+    position: absolute;
+    right: 12px;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #e5dcff;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.musichub-busca-limpar:hover {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
 }
 
 .musichub-tabela-responsiva {
@@ -133,6 +200,15 @@ body {
 
     .musichub-titulo {
         font-size: 1.45rem;
+        margin-bottom: 18px;
+    }
+
+    .musichub-busca-wrapper {
+        margin-bottom: 24px;
+    }
+
+    .musichub-busca-input {
+        font-size: 0.98rem;
     }
 }
 
@@ -219,3 +295,9 @@ body {
 .btn-salvar   { background: #7c3aed; }
 .btn-cancelar { background: rgba(255,255,255,.12); }
 .editar-usuario__erro { color: #ff6b6b; }
+
+.btn-acao:disabled,
+.btn-desabilitado {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

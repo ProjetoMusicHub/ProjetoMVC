@@ -1,8 +1,54 @@
-﻿@{
-    ViewData["Title"] = "Home";
+﻿@model ProjetoMVC.Models.HomeViewModel
+
+@{
+    ViewData["Title"] = "Início";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Bom dia pessoal</h1>
-    <p>Vai dar certo, tenho fé!</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}
+
+<main class="conteudo-principal home">
+
+    <section class="home__banner">
+        <img src="~/imgs/banner inicio.svg" alt="Sua trilha sonora em um só lugar" />
+    </section>
+
+    <section class="home__secao">
+        <h2 class="home__titulo">Músicas mais escutadas</h2>
+
+        @if (Model.MaisEscutadas.Any())
+        {
+            <ul class="home__lista">
+                @foreach (var musica in Model.MaisEscutadas)
+                {
+                    <li class="card-musica">
+                        <div class="card-musica__capa" style="@(!string.IsNullOrEmpty(musica.CapaUrl)
+                                 ? $"background-image: url('{Url.Content(musica.CapaUrl)}');"
+                                 : "")">
+                            <button type="button" class="card-musica__play"
+                                    data-audio="@(string.IsNullOrEmpty(musica.AudioUrl) ? "" : Url.Content(musica.AudioUrl))"
+                                    data-titulo="@musica.Titulo" data-artista="@musica.Artista"
+                                    data-capa="@(string.IsNullOrEmpty(musica.CapaUrl) ? "" : Url.Content(musica.CapaUrl))"
+                                    aria-label="Tocar @musica.Titulo" @(string.IsNullOrEmpty(musica.AudioUrl) ? "disabled" : "")>
+                                <i class="fa-solid fa-play"></i>
+                            </button>
+                        </div>
+                        <span class="card-musica__titulo">@musica.Titulo</span>
+                        <span class="card-musica__artista">@musica.Artista</span>
+                    </li>
+
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="home__vazio">Ainda não há músicas para mostrar.</p>
+        }
+    </section>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/player.js" asp-append-version="true"></script>
+}

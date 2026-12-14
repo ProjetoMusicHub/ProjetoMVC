@@ -1,5 +1,30 @@
-﻿@{
+﻿@using System.Security.Claims
+@using ProjetoMVC.Data
+@inject AppDbContext _context
+
+@{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+    var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var idUsuarioStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    string fotoPerfil = Url.Content("~/imgs/Icone perfil.svg");
+
+    if (int.TryParse(idUsuarioStr, out int idUsuario))
+    {
+        var caminhoDb = _context.Usuario
+            .Where(u => u.IdUsuario == idUsuario)
+            .Select(u => u.CaminhoFoto)
+            .FirstOrDefault();
+
+        if (!string.IsNullOrWhiteSpace(caminhoDb))
+        {
+            fotoPerfil = Url.Content(
+                caminhoDb.StartsWith("~") || caminhoDb.StartsWith("/")
+                    ? caminhoDb
+                    : "~/" + caminhoDb.TrimStart('/')
+            );
+        }
+    }
 }
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -17,16 +42,20 @@
 </head>
 
 <body class="@ViewData["BodyClass"]">
-<<<<<<< HEAD
-    
-    @await Html.PartialAsync("_Global")
-    
-=======
+    <script>
+        if (localStorage.getItem('musichub_menu_expandido') === 'true') {
+            document.body.classList.add('menu-expandido');
+        }
+    </script>
+
+
+
 
     <!-- BARRA LATERAL -->
-    <aside class="barra-lateral">
+    <aside class="barra-lateral" id="barraLateral">
 
-        <button class="barra-lateral__alternar" type="button" aria-label="Expandir menu">
+        <button class="barra-lateral__alternar" id="btnAlternarMenu" type="button" aria-label="Expandir menu"
+                aria-expanded="false">
             <i class="fa-solid fa-chevron-right"></i>
         </button>
 
@@ -35,21 +64,48 @@
             <a asp-controller="Perfil" asp-action="Index" aria-label="Perfil"
                class="@(controllerAtual == "Perfil" ? "ativo" : "")">
                 <img src="~/imgs/Icone ouvindo.svg" alt="">
+                <span>Perfil</span>
             </a>
 
             <a asp-controller="Biblioteca" asp-action="Index" aria-label="Biblioteca"
                class="@(controllerAtual == "Biblioteca" ? "ativo" : "")">
                 <img src="~/imgs/Icone biblioteca.svg" alt="">
+                <span>Biblioteca</span>
             </a>
 
-            <a href="#" aria-label="Músicas favoritas">
+            <a asp-controller="Favoritas" asp-action="Index" aria-label="Músicas favoritas"
+               class="@(controllerAtual == "Favoritas" ? "ativo" : "")">
                 <img src="~/imgs/Icone musicas curtidas.svg" alt="">
+                <span>Músicas curtidas</span>
             </a>
+
+            <a asp-controller="Musica" asp-action="Cadastrar" aria-label="Cadastrar música"
+               class="@(controllerAtual == "Musica" && actionAtual == "Cadastrar" ? "ativo" : "")">
+                <img src="~/imgs/Icone cadastrar musica.png" alt="">
+                <span>Cadastrar música</span>
+            </a>
+
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-controller="Usuario" asp-action="Index" aria-label="Listar usuários"
+                   class="@(controllerAtual == "Usuario" && actionAtual == "Index" ? "ativo" : "")">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Usuários</span>
+                </a>
+
+                <a asp-controller="Usuario" asp-action="Cadastrar" aria-label="Cadastrar usuário"
+                   class="@(controllerAtual == "Usuario" && actionAtual == "Cadastrar" ? "ativo" : "")">
+                    <img src="~/imgs/Icone Cadastrar usuario.png" alt="">
+                    <span>Cadastrar usuário</span>
+                </a>
+            }
 
         </nav>
 
-        <a href="#" class="barra-lateral__inicio" aria-label="Início">
+        <a asp-controller="Home" asp-action="Index"
+           class="barra-lateral__inicio @(controllerAtual == "Home" ? "ativo" : "")" aria-label="Início">
             <i class="fa-solid fa-house"></i>
+            <span>Início</span>
         </a>
 
     </aside>
@@ -57,17 +113,20 @@
     <!-- HEADER -->
     <header class="barra-superior">
 
-        <a href="#" class="logotipo">
+        <a asp-controller="Home" asp-action="Index" class="logotipo">
             <img src="~/imgs/Logo horizontal.svg" alt="MusicHub">
         </a>
 
         <div class="barra-superior__direita">
 
-            <a href="#" class="botao-busca">
-                <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
-            </a>
+            @if (!string.Equals(controllerAtual, "Buscar", StringComparison.OrdinalIgnoreCase))
+            {
+                <a asp-controller="Buscar" asp-action="Index" class="botao-busca">
+                    <img src="~/imgs/Busca.svg" alt=""><span>BUSCAR</span>
+                </a>
 
-            <span class="divisor"></span>
+                <span class="divisor"></span>
+            }
 
             <a asp-controller="Biblioteca" asp-action="Index" class="link-biblioteca">
                 <img src="~/imgs/Icone biblioteca.svg" alt=""><span>BIBLIOTECA</span>
@@ -75,18 +134,85 @@
 
             <span class="divisor"></span>
 
-            <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil">
-                <img src="~/imgs/Icone perfil.svg" alt="Perfil">
+            <a asp-controller="Perfil" asp-action="Index" class="avatar" aria-label="Perfil"
+               style="width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;">
+                <img src="@fotoPerfil" alt="Perfil"
+                     style="width: 44px; height: 44px; object-fit: cover; border-radius: 50%; display: block;">
             </a>
 
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Account" asp-action="Logout" method="post" style="margin:0 0 0 12px;">
+                    <button type="submit" title="Sair"
+                            style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.2rem;">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </form>
+            }
+
         </div>
+
     </header>
 
->>>>>>> main
     @RenderBody()
 
     <script src="~/js/global.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    <!-- PLAYER FIXO INFERIOR -->
+    <div id="musichub-player" class="musichub-player" hidden>
+        <audio id="musichub-audio" preload="metadata"></audio>
+
+        <!-- Esquerda: Capa + Info -->
+        <div class="player-esquerda">
+            <img id="player-capa" src="~/imgs/Logo MusicHub reduzida.svg" alt="Capa" class="player-capa" />
+            <div class="player-info">
+                <span id="player-titulo" class="player-titulo">TÍTULO DA MÚSICA</span>
+                <span id="player-artista" class="player-artista">ARTISTA</span>
+            </div>
+        </div>
+
+        <!-- Centro: Controles (-10s, Play/Pause, +10s) + Progresso -->
+        <div class="player-centro">
+            <div class="player-botoes">
+                <button type="button" id="btn-voltar-10" class="player-btn-sec" title="Voltar 10 segundos">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span class="sec-label">10</span>
+                </button>
+
+                <button type="button" id="btn-play-pause" class="player-btn-play" title="Tocar / Pausar">
+                    <i id="icone-play-pause" class="fa-solid fa-pause"></i>
+                </button>
+
+                <button type="button" id="btn-avancar-10" class="player-btn-sec" title="Avançar 10 segundos">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="sec-label">10</span>
+                </button>
+            </div>
+
+            <div class="player-progresso-wrapper">
+                <span id="player-tempo-atual" class="player-tempo">0:00</span>
+                <input type="range" id="player-barra-progresso" class="player-range" min="0" max="100" value="0"
+                       step="0.1" />
+                <span id="player-tempo-total" class="player-tempo">0:00</span>
+            </div>
+        </div>
+
+        <!-- Direita: Volume + Fechar (X) -->
+        <div class="player-direita">
+            <button type="button" id="btn-mute" class="player-btn-icon" title="Silenciar / Ativar som">
+                <i id="icone-volume" class="fa-solid fa-volume-high"></i>
+            </button>
+            <input type="range" id="player-volume" class="player-range player-range--vol" min="0" max="1" step="0.01"
+                   value="1" />
+
+            <button type="button" id="btn-fechar-player" class="player-btn-fechar" title="Fechar player">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    
+
 </body>
 
 </html>

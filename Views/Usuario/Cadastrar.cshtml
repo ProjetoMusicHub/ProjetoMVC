@@ -1,0 +1,163 @@
+@model ProjetoMVC.Models.ViewModels.CadastrarUsuarioViewModel
+@{
+    ViewData["Title"] = "Cadastrar Usuário";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cadastrar-usuario.css" asp-append-version="true" />
+}
+
+<main class="conteudo-principal">
+        <div class="container-cadastro">
+            <header class="cabecalho-pagina">
+                <h1>Cadastrar usuário</h1>
+                <p>Preencha as informações para cadastrar um novo usuário</p>
+            </header>
+
+            @if (TempData["Sucesso"] != null)
+            {
+                <div class="alerta-sucesso">@TempData["Sucesso"]</div>
+            }
+
+            <div asp-validation-summary="ModelOnly" class="alerta-erro"></div>
+
+            <section class="cartao-formulario">
+                <form asp-controller="Usuario" asp-action="Cadastrar" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Upload de Foto -->
+                    <div class="area-foto">
+                        <label for="input-foto" class="circulo-upload" id="preview-container">
+                            <i class="fa-solid fa-pen icone-lapis"></i>
+                            <span class="titulo-upload">Adicionar foto</span>
+                            <span class="subtitulo-upload">Clique para selecionar<br />uma imagem</span>
+                            <img id="preview-imagem" src="" alt="Prévia da foto" hidden />
+                        </label>
+                        <input asp-for="Foto" type="file" id="input-foto" accept="image/*" hidden />
+                    </div>
+
+                    <!-- Grid de Campos -->
+                    <div class="grade-campos">
+                        <!-- Nome Completo -->
+                        <div class="campo-grupo linha-inteira">
+                            <label asp-for="Nome">Nome completo</label>
+                            <input asp-for="Nome" placeholder="ex: João da silva" />
+                            <span asp-validation-for="Nome" class="erro-campo"></span>
+                        </div>
+
+                        <!-- E-mail e Senha -->
+                        <div class="campo-grupo">
+                            <label asp-for="Email">E-mail</label>
+                            <input asp-for="Email" placeholder="ex: Joao.silva@email.com" />
+                            <span asp-validation-for="Email" class="erro-campo"></span>
+                        </div>
+
+                        <div class="campo-grupo">
+                            <label asp-for="Senha">Senha</label>
+                            <input asp-for="Senha" placeholder="Informe a senha" />
+                            <span asp-validation-for="Senha" class="erro-campo"></span>
+                        </div>
+
+                        <!-- Tipo Usuário -->
+                        <div class="campo-grupo">
+                            <label asp-for="TipoUsuario">Tipo usuário</label>
+                            <div class="select-wrapper">
+                                <select asp-for="TipoUsuario" id="tipo-usuario">
+                                    <option value="" disabled selected>Selecione um tipo de usuário</option>
+                                    <option value="Administrador">Administrador</option>
+                                    <option value="Ouvinte">Ouvinte</option>
+                                    <option value="Artista">Artista</option>
+                                </select>
+                                <span class="icone-select">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </span>
+                            </div>
+                            <span asp-validation-for="TipoUsuario" class="erro-campo"></span>
+                        </div>
+
+                        <!-- Campo Dinâmico: NIF (Administrador) -->
+                        <div class="campo-grupo campo-dinamico" data-tipo="Administrador" hidden>
+                            <label asp-for="NIF">NIF</label>
+                            <input asp-for="NIF" placeholder="Informe o NIF" />
+                            <span asp-validation-for="NIF" class="erro-campo"></span>
+                        </div>
+
+                        <!-- Campo Dinâmico: Telefone (Ouvinte) -->
+                        <div class="campo-grupo campo-dinamico" data-tipo="Ouvinte" hidden>
+                            <label asp-for="Telefone">Telefone</label>
+                            <input asp-for="Telefone" placeholder="Informe o telefone" />
+                            <span asp-validation-for="Telefone" class="erro-campo"></span>
+                        </div>
+
+                        <!-- Campo Dinâmico: Descrição (Artista) -->
+                        <div class="campo-grupo campo-dinamico" data-tipo="Artista" hidden>
+                            <label asp-for="Descricao">Descrição</label>
+                            <input asp-for="Descricao" placeholder="Informe a descrição" />
+                            <span asp-validation-for="Descricao" class="erro-campo"></span>
+                        </div>
+
+                        <!-- Campo Dinâmico: Data de Nascimento (Ouvinte) -->
+                        <div class="campo-grupo campo-dinamico" data-tipo="Ouvinte" hidden>
+                            <label asp-for="DataNascimento">Data de nascimento</label>
+                            <input asp-for="DataNascimento" type="text" placeholder="dd/mm/aaaa"
+                                   onfocus="(this.type='date')"
+                                   onblur="if(!this.value)this.type='text'" />
+                            <span asp-validation-for="DataNascimento" class="erro-campo"></span>
+                        </div>
+                    </div>
+
+                    <!-- Botão Cadastrar -->
+                    <div class="area-botao">
+                        <button type="submit" class="btn-cadastrar">CADASTRAR</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+@section Scripts {
+    <script>
+        // 1. Campos dinâmicos por tipo de usuário
+        const selectTipo = document.getElementById('tipo-usuario');
+        const camposDinamicos = document.querySelectorAll('.campo-dinamico');
+
+        function atualizarCampos() {
+            const tipoSelecionado = selectTipo.value;
+            camposDinamicos.forEach((grupo) => {
+                const input = grupo.querySelector('input');
+                if (grupo.dataset.tipo === tipoSelecionado) {
+                    grupo.hidden = false;
+                } else {
+                    grupo.hidden = true;
+                    if (input) input.value = '';
+                }
+            });
+        }
+
+        selectTipo.addEventListener('change', atualizarCampos);
+        document.addEventListener('DOMContentLoaded', atualizarCampos);
+
+        // 2. Pré-visualização da imagem selecionada
+        const inputFoto = document.getElementById('input-foto');
+        const previewImagem = document.getElementById('preview-imagem');
+        const previewContainer = document.getElementById('preview-container');
+
+        if (inputFoto && previewImagem) {
+            inputFoto.addEventListener('change', function () {
+                const arquivo = this.files && this.files[0];
+                if (!arquivo) return;
+
+                const leitor = new FileReader();
+                leitor.onload = function (e) {
+                    previewImagem.src = e.target.result;
+                    previewImagem.hidden = false;
+                    previewImagem.style.display = 'block';
+                    if (previewContainer) {
+                        previewContainer.classList.add('com-foto');
+                    }
+                };
+                leitor.readAsDataURL(arquivo);
+            });
+        }
+    </script>
+}

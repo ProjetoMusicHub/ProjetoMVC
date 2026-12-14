@@ -1,0 +1,131 @@
+@model PlaylistDetalhesViewModel
+
+@{
+    ViewData["Title"] = Model.Nome;
+    ViewData["BodyClass"] = "pagina-playlist";
+
+    var seletor = new SeletorMusicasViewModel { Musicas = Model.Disponiveis };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
+}
+
+<main class="playlist-conteudo">
+
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="aviso aviso--sucesso" role="status">@sucesso</p>
+    }
+
+    @if (TempData["Erro"] is string erro)
+    {
+        <p class="aviso aviso--erro" role="alert">@erro</p>
+    }
+
+    <!-- CABEÇALHO -->
+    <section class="cabecalho-playlist">
+        <div class="capa-quadrada capa-quadrada--detalhe">
+            @if (!string.IsNullOrEmpty(Model.CapaUrl))
+            {
+                <img src="@Model.CapaUrl" alt="Capa da playlist @Model.Nome">
+            }
+            else
+            {
+                <i class="fa-solid fa-music" aria-hidden="true"></i>
+            }
+        </div>
+
+        <div class="info-playlist">
+            <p class="info-playlist__tipo">Playlist</p>
+            <h1>@Model.Nome</h1>
+            <p class="info-playlist__subtitulo">
+                @Model.Dono - @Model.TotalMusicas @(Model.TotalMusicas == 1 ? "música" : "músicas"), @Model.DuracaoTotalFormatada
+            </p>
+        </div>
+    </section>
+
+    <!-- MÚSICAS DA PLAYLIST -->
+    <section class="tabela-container">
+        <table class="tabela-playlist">
+            <thead>
+                <tr>
+                    <th class="col-num">#</th>
+                    <th class="col-titulo">Título</th>
+                    <th class="col-album">Álbum</th>
+                    <th class="col-tempo">Minutagem</th>
+                    @if (Model.PodeEditar)
+                    {
+                        <th class="col-acao"><span class="sr-only">Remover</span></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Musicas.Count == 0)
+                {
+                    <tr>
+                        <td colspan="@(Model.PodeEditar ? 5 : 4)" class="linha-vazia">
+                            Esta playlist ainda não tem músicas.@(Model.PodeEditar ? " Adicione algumas abaixo." : "")
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model.Musicas)
+                    {
+                        <tr>
+                            <td class="col-num">@item.Numero</td>
+                            <td class="col-titulo">
+                                <div class="celula-musica">
+                                    <img src="@item.CapaUrl" alt="" class="miniatura-capa" />
+                                    <div class="celula-musica__texto">
+                                        <span>@item.Titulo</span>
+                                        <small>@item.Artista</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="col-album">@item.Album</td>
+                            <td class="col-tempo">@item.Minutagem</td>
+                            @if (Model.PodeEditar)
+                            {
+                                <td class="col-acao">
+                                    <form asp-controller="Playlist" asp-action="RemoverMusica" asp-route-id="@Model.IdPlaylist" method="post">
+                                        <input type="hidden" name="idMusica" value="@item.IdMusica" />
+                                        <button type="submit" class="botao-remover" title="Remover da playlist"
+                                                aria-label="Remover @item.Titulo da playlist">
+                                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </section>
+
+    <!-- ADICIONAR MÚSICAS (só o dono) -->
+    @if (Model.PodeEditar)
+    {
+        <section class="playlist-adicionar">
+            <h2>Adicionar músicas</h2>
+
+            <form asp-controller="Playlist" asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" method="post" data-evitar-duplo-envio>
+                <partial name="_SeletorMusicas" model="seletor" />
+
+                @if (Model.Disponiveis.Count > 0)
+                {
+                    <div class="botoes botoes--esquerda">
+                        <button type="submit" class="botao-principal">Adicionar selecionadas</button>
+                    </div>
+                }
+            </form>
+        </section>
+    }
+
+</main>
+
+@section Scripts {
+    <script src="~/js/playlist.js" asp-append-version="true"></script>
+}

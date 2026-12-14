@@ -9,9 +9,9 @@ public partial class Playlist
 
     public int IdUsuario { get; set; }
 
-    public int? IdMusica { get; set; }
+    public string? Nome { get; set; }
 
-    public string Nome { get; set; } = null!;
+    public int? IdMusica { get; set; }
 
     public string? CaminhoFoto { get; set; }
 
